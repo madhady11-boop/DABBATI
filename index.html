@@ -150,6 +150,82 @@
     .tab { display: none; flex-direction: column; gap: 12px; }
     .tab.active { display: flex; }
 
+    /* البنرات الإعلانية */
+    .banner-carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .banner-carousel::-webkit-scrollbar { display: none; }
+    .banner-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: center;
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      height: 142px;
+      background: linear-gradient(135deg, var(--navy) 0%, #164E63 100%);
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: block;
+      text-decoration: none;
+    }
+    @media (min-width: 720px) {
+      .banner-slide { flex: 0 0 49%; height: 158px; }
+    }
+    .banner-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .banner-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(16,30,53,0.12) 0%, rgba(16,30,53,0.78) 100%);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #fff;
+    }
+    .banner-overlay strong { font-size: 1.02rem; font-weight: 800; line-height: 1.25; }
+    .banner-overlay small { font-size: 0.78rem; color: #E2E8F0; margin-top: 2px; }
+
+    /* شريط الولاء */
+    .loyalty-bar {
+      background: linear-gradient(135deg, rgba(245,158,11,0.14) 0%, rgba(22,166,161,0.14) 100%);
+      border: 1px solid rgba(245,158,11,0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .loyalty-track { width: 100%; height: 8px; background: rgba(16,30,53,0.1); border-radius: 999px; overflow: hidden; }
+    [data-theme="dark"] .loyalty-track { background: rgba(255,255,255,0.12); }
+    .loyalty-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--teal)); border-radius: 999px; transition: width 0.35s ease; }
+
+    /* الكوبونات */
+    .coupon-row { display: flex; gap: 7px; align-items: center; }
+    .coupon-row input { flex: 1; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+    .discount-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .discount-pill {
+      border: 1px dashed var(--teal);
+      background: rgba(22,166,161,0.08);
+      color: var(--teal-h);
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .discount-pill { color: #5EEAD4; }
+
     .split-layout { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
     .g2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
     .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -179,7 +255,7 @@
     [data-theme="dark"] .err-box { color: #FCA5A5; }
 
     .map-wrap { position: relative; overflow: hidden; }
-    .map-hero { width: 100%; height: 54vh; min-height: 310px; background: #DBEAFE; z-index: 1; }
+    .map-hero { width: 100%; height: 50vh; min-height: 290px; background: #DBEAFE; z-index: 1; }
     .map-fabs { position: absolute; top: 10px; left: 10px; z-index: 400; display: flex; flex-direction: column; gap: 6px; }
     .fab { border: none; border-radius: 999px; padding: 7px 12px; font-size: 0.76rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; background: var(--navy); color: #fff; box-shadow: var(--shadow); }
     .fab.light { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
@@ -192,8 +268,9 @@
     .radar-ring { position: relative; width: 82px; height: 82px; border-radius: 50%; background: rgba(22, 166, 161, 0.16); display: grid; place-items: center; color: var(--teal); font-size: 2rem; }
     .radar-ring::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--teal); animation: pulse 1.5s infinite ease-out; }
     @keyframes pulse { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.45); opacity: 0; } }
-    .leaflet-marker-icon.stota-smooth { transition: transform 1.8s linear !important; }
-    .stota-marker { transition: transform 0.9s linear; display: grid; place-items: center; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
+    /* حركة سلسة ودقيقة للستوتة واستدارتها */
+    .leaflet-marker-icon.stota-smooth { transition: transform 1.2s linear !important; }
+    .stota-marker { transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); display: grid; place-items: center; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
 
     .chips-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
     .chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
@@ -223,6 +300,7 @@
     .sum-list { display: flex; flex-direction: column; gap: 5px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.87rem; }
     .sum-row { display: flex; justify-content: space-between; color: var(--muted); }
     .sum-row strong { color: var(--text); }
+    .sum-row.discount strong { color: var(--success); }
     .sum-row.total { font-size: 1.05rem; font-weight: 800; padding-top: 6px; border-top: 1px solid var(--border); color: var(--text); }
     .sum-row.total strong { color: var(--orange-h); }
     .timeline { display: flex; justify-content: space-between; position: relative; margin: 10px 0 6px; padding: 0 4px; }
@@ -250,6 +328,8 @@
     .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .order-meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     .stota-thumb { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); background: var(--surface-2); flex-shrink: 0; }
+    .rate-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(245,158,11,0.16); color: #B45309; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    [data-theme="dark"] .rate-pill { color: #FCD34D; }
 
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 600; height: calc(66px + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; }
     .nav-btn { position: relative; flex: 1; background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.69rem; font-weight: 700; cursor: pointer; padding: 4px 0; }
@@ -388,6 +468,9 @@
     <main class="main">
       <!-- Tab 1: Home -->
       <div id="c-tab-home" class="tab active">
+        <!-- بنرات الإعلانات للرئيسية -->
+        <div id="home-banners" class="banner-carousel hidden"></div>
+
         <div class="split-layout">
           <div class="card map-wrap">
             <div id="cust-map" class="map-hero"></div>
@@ -408,7 +491,10 @@
                 </div>
                 <span class="badge b-teal" id="c-s1-stotas">0 ستوتة</span>
               </div>
+              <!-- عدّاد الولاء -->
+              <div id="c-loyalty-home" class="loyalty-bar"></div>
               <button type="button" class="btn btn-teal btn-block" id="c-start-order"><i class="fa-solid fa-fire-flame-simple"></i> اطلب غاز الآن</button>
+              <button type="button" class="btn btn-orange btn-block btn-sm hidden" id="c-reorder-btn"><i class="fa-solid fa-rotate-right"></i> <span id="c-reorder-lbl">كرر آخر طلب</span></button>
               <button type="button" class="btn btn-ghost btn-block btn-sm" id="c-go-shop-cta"><i class="fa-solid fa-store"></i> تصفح متجر المستلزمات</button>
             </div>
 
@@ -434,11 +520,21 @@
                 <div class="muted" style="font-weight:700;margin-bottom:5px">إضافات اختيارية:</div>
                 <div id="c-addons-list" style="display:flex;flex-wrap:wrap;gap:6px"></div>
               </div>
+              <!-- كود الخصم والكوبونات -->
+              <div class="field">
+                <label>كود خصم (إن وجد)</label>
+                <div class="coupon-row">
+                  <input id="c-coupon-in" dir="ltr" placeholder="مثال: WELCOME" />
+                  <button type="button" class="btn btn-teal btn-sm" id="c-coupon-apply">تطبيق</button>
+                </div>
+                <div id="c-discount-pills" class="discount-pills"></div>
+              </div>
               <div class="field"><label>ملاحظة للمندوب (اختياري)</label><input id="c-note" placeholder="رقم الدار أو الطابق..." /></div>
               <div class="sum-list">
                 <div class="sum-row"><span>قيمة الأسطوانات</span><strong id="c-sub">7,000 د.ع</strong></div>
                 <div class="sum-row"><span>أجرة التوصيل</span><strong id="c-fee-tot">1,000 د.ع</strong></div>
                 <div class="sum-row"><span>الإضافات</span><strong id="c-add-tot">0 د.ع</strong></div>
+                <div class="sum-row discount hidden" id="c-disc-row"><span id="c-disc-lbl">الخصم</span><strong id="c-disc-tot">-0 د.ع</strong></div>
                 <div class="sum-row total"><span>الإجمالي</span><strong id="c-tot">8,000 د.ع</strong></div>
               </div>
               <div class="g2">
@@ -455,6 +551,9 @@
 
       <!-- Tab 2: Shop -->
       <div id="c-tab-shop" class="tab">
+        <!-- بنرات الإعلانات للمتجر -->
+        <div id="shop-banners" class="banner-carousel hidden"></div>
+
         <div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div>
             <strong style="font-size:1.05rem"><i class="fa-solid fa-store" style="color:var(--teal)"></i> متجر مستلزمات الغاز</strong>
@@ -490,7 +589,7 @@
             <small id="cp-phone" dir="ltr" style="color:rgba(255,255,255,.8);display:block">-</small>
             <small id="cp-addr" style="color:#5EEAD4;display:block;font-weight:700">-</small>
           </div>
-          <span class="badge b-green">24/7</span>
+          <span class="badge b-orange" id="cp-rating-badge"><i class="fa-solid fa-star"></i> 5.0</span>
         </div>
 
         <div class="g3">
@@ -498,6 +597,9 @@
           <div class="card kpi"><span>المكتملة</span><strong id="cp-stat-done" style="color:var(--success)">0</strong></div>
           <div class="card kpi"><span>البلاغات</span><strong id="cp-stat-tkt" style="color:var(--orange)">0</strong></div>
         </div>
+
+        <!-- عدّاد الولاء في الحساب -->
+        <div id="c-loyalty-profile" class="loyalty-bar"></div>
 
         <div class="menu-list">
           <button type="button" class="menu-row" id="m-install-pwa">
@@ -602,6 +704,9 @@
         user: null,
         addons: [],
         shopProducts: [],
+        banners: [],
+        discounts: [],
+        appliedDiscount: null,
         shopCat: 'الكل',
         liveDrivers: [],
         allApprovedDrivers: [],
@@ -615,6 +720,7 @@
         cart: { gasQty: 0, gasAddonIds: [], items: [] },
         prevOrderStatus: new Map(),
         prevTicketReplies: new Map(),
+        lastDriverPos: new Map(),
         pollTimer: null,
         showZones: true,
       };
@@ -639,6 +745,16 @@
         return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
       }
 
+      // حساب زاوية الاستدارة بين نقطتين GPS
+      function calcBearing(lat1, lng1, lat2, lng2) {
+        const rad = (d) => d * Math.PI / 180;
+        const deg = (r) => r * 180 / Math.PI;
+        const dLng = rad(lng2 - lng1);
+        const y = Math.sin(dLng) * Math.cos(rad(lat2));
+        const x = Math.cos(rad(lat1)) * Math.sin(rad(lat2)) - Math.sin(rad(lat1)) * Math.cos(rad(lat2)) * Math.cos(dLng);
+        return (deg(Math.atan2(y, x)) + 360) % 360;
+      }
+
       function isInsideCoverage(lat, lng) {
         const cLat = Number(state.settings.coverage_lat || NASIRIYAH[0]);
         const cLng = Number(state.settings.coverage_lng || NASIRIYAH[1]);
@@ -651,6 +767,78 @@
         if (/^https?:\/\//i.test(storedPath)) return storedPath;
         const cleanPath = String(storedPath).replace(/^\/+/, '');
         return `${PUBLIC_PHOTO_BASE}${cleanPath}`;
+      }
+
+      /* ================= DISCOUNTS & LOYALTY HELPERS ================= */
+      function getAvailableDiscounts() {
+        const now = Date.now();
+        return (state.discounts || []).filter((d) => {
+          if (!d.active) return false;
+          if (d.target_customer_id && state.user && d.target_customer_id !== state.user.id) return false;
+          if (d.expires_at && new Date(d.expires_at).getTime() < now) return false;
+          if (d.max_uses && Number(d.used_count || 0) >= Number(d.max_uses)) return false;
+          return true;
+        });
+      }
+
+      function isLoyaltyFreeDelivery() {
+        const doneCount = state.orders.filter((o) => o.status === 'delivered').length;
+        // كل 5 طلبات مكتملة -> الطلب الـ 6 توصيله مجاني
+        return doneCount > 0 && (doneCount % 5 === 0);
+      }
+
+      function calcDiscountAmount(disc, subtotal, deliveryFee) {
+        if (!disc) return 0;
+        if (disc.discount_type === 'free_delivery') return deliveryFee;
+        if (disc.discount_type === 'pct') return Math.min(subtotal + deliveryFee, Math.round((subtotal * Number(disc.value || 0)) / 100));
+        return Math.min(subtotal + deliveryFee, Number(disc.value || 0));
+      }
+
+      function discountLabelText(d) {
+        if (d.discount_type === 'free_delivery') return 'توصيل مجاني';
+        if (d.discount_type === 'pct') return `خصم ${d.value}%`;
+        return `خصم ${fmt(d.value)}`;
+      }
+
+      function renderLoyaltyHtml() {
+        const done = state.orders.filter((o) => o.status === 'delivered').length;
+        const mod = done % 5;
+        const freeNow = done > 0 && mod === 0;
+        const pct = freeNow ? 100 : (mod / 5) * 100;
+        const msg = freeNow
+          ? `<strong style="color:var(--success)"><i class="fa-solid fa-gift"></i> مبروك! طلبك القادم توصيله مجاني 🎉</strong>`
+          : `<strong><i class="fa-solid fa-gift" style="color:var(--orange)"></i> مكافأة الولاء: باقي ${5 - mod} طلبات على توصيل مجاني</strong>`;
+        return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:.78rem;gap:6px">
+          <span>${msg}</span>
+          <span class="badge ${freeNow ? 'b-green' : 'b-orange'}">${freeNow ? '5/5' : `${mod}/5`}</span>
+        </div>
+        <div class="loyalty-track"><div class="loyalty-fill" style="width:${pct}%"></div></div>`;
+      }
+
+      function renderBannersHtml(placement) {
+        const list = (state.banners || []).filter((b) => b.active && (b.placement === 'both' || b.placement === placement));
+        if (!list.length) return '';
+        return list.map((b) => {
+          const href = b.link_url && /^https?:\/\//i.test(b.link_url) ? b.link_url : '';
+          const tagOpen = href ? `<a class="banner-slide" href="${esc(href)}" target="_blank" rel="noopener">` : `<div class="banner-slide">`;
+          const tagClose = href ? `</a>` : `</div>`;
+          return `${tagOpen}
+            <img src="${esc(b.image_url)}" alt="${esc(b.title)}" onerror="this.style.display='none'" />
+            ${(b.title || b.subtitle) ? `<div class="banner-overlay">
+              ${b.title ? `<strong>${esc(b.title)}</strong>` : ''}
+              ${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}
+            </div>` : ''}
+          ${tagClose}`;
+        }).join('');
+      }
+
+      function renderBanners() {
+        const homeEl = document.getElementById('home-banners');
+        const shopEl = document.getElementById('shop-banners');
+        const hHtml = renderBannersHtml('home');
+        const sHtml = renderBannersHtml('shop');
+        if (homeEl) { homeEl.innerHTML = hHtml; homeEl.classList.toggle('hidden', !hHtml); }
+        if (shopEl) { shopEl.innerHTML = sHtml; shopEl.classList.toggle('hidden', !sHtml); }
       }
 
       async function hashPass(text) {
@@ -788,12 +976,12 @@
         showView('view-customer');
         syncLive();
         if (state.pollTimer) clearInterval(state.pollTimer);
-        state.pollTimer = setInterval(syncLive, 3000);
+        state.pollTimer = setInterval(syncLive, 2500);
       }
 
       document.getElementById('cp-logout').onclick = () => {
         if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
-        state.user = null; state.orders = []; state.tickets = [];
+        state.user = null; state.orders = []; state.tickets = []; state.appliedDiscount = null;
         safeStorage.removeItem(SESSION_KEY); showView('view-auth');
       };
 
@@ -801,26 +989,32 @@
       async function syncLive() {
         if (!state.user) return;
         try {
-          const [sRows, aRows, ords, drvs, tkts, prods] = await Promise.all([
+          const [sRows, aRows, ords, drvs, tkts, prods, bRows, dRows, meRows] = await Promise.all([
             supaFetch('app_settings?id=eq.1').catch(() => null),
             supaFetch('addons?active=eq.true&order=created_at.asc').catch(() => null),
             supaFetch(`orders?customer_id=eq.${state.user.id}&order=created_at.desc`),
             supaFetch('drivers?approval_status=eq.approved&select=*').catch(() => []),
             supaFetch(`support_tickets?sender_role=eq.customer&sender_id=eq.${state.user.id}&order=created_at.desc`).catch(() => []),
             supaFetch('shop_products?active=eq.true&order=created_at.desc').catch(() => []),
+            supaFetch('banners?active=eq.true&order=sort_order.asc,created_at.desc').catch(() => []),
+            supaFetch('discounts?active=eq.true&order=created_at.desc').catch(() => []),
+            supaFetch(`customers?id=eq.${state.user.id}&select=*`).catch(() => null),
           ]);
+          if (meRows && meRows[0]) state.user = meRows[0];
           if (sRows && sRows[0]) {
             state.settings = { ...state.settings, ...sRows[0] };
             updateZoneCircleOnMap();
           }
           if (Array.isArray(aRows)) state.addons = aRows;
+          if (Array.isArray(bRows)) state.banners = bRows;
+          if (Array.isArray(dRows)) state.discounts = dRows;
 
           const newOrders = ords || [];
           newOrders.forEach((o) => {
             const prev = state.prevOrderStatus.get(o.id);
             if (prev && prev !== o.status) {
               pushNotify('تحديث الطلب', `الطلب #${o.order_code || o.id.slice(0, 6)}: ${stLabel(o.status)}`);
-              if (o.status === 'delivered' && !o.rating) openRatingModal(o);
+              if (o.status === 'delivered' && !o.driver_rating && !o.rating) openRatingModal(o);
             }
             state.prevOrderStatus.set(o.id, o.status);
           });
@@ -924,17 +1118,32 @@
 
       function updateStotaMarkers() {
         if (!map) return;
+        const activeOrd = getActiveOrder();
+        // أثناء الطلب النشط بعد الموافقة: نُظهر المندوب المعين بدقة لحظية عالية
+        const driversToShow = (activeOrd && activeOrd.driver_id && ['accepted', 'on_the_way'].includes(activeOrd.status))
+          ? state.allApprovedDrivers.filter((d) => d.id === activeOrd.driver_id)
+          : state.liveDrivers;
+
         const activeIds = new Set();
-        state.liveDrivers.forEach((d) => {
+        driversToShow.forEach((d) => {
           activeIds.add(d.id);
           const lat = Number(d.current_lat || d.lat || NASIRIYAH[0]);
           const lng = Number(d.current_lng || d.lng || NASIRIYAH[1]);
+          let heading = Number(d.heading || 0);
+          const prev = state.lastDriverPos.get(d.id);
+          if (prev && haversineKm(prev.lat, prev.lng, lat, lng) > 0.004 && !d.heading) {
+            heading = calcBearing(prev.lat, prev.lng, lat, lng);
+          }
+          state.lastDriverPos.set(d.id, { lat, lng, heading });
+
           if (stotaMarkers.has(d.id)) {
             const m = stotaMarkers.get(d.id);
             m.setLatLng([lat, lng]);
-            m.setIcon(stotaIcon(d.heading || 0));
+            const el = m.getElement();
+            const inner = el ? el.querySelector('.stota-marker') : null;
+            if (inner) inner.style.transform = `rotate(${heading}deg)`;
           } else {
-            stotaMarkers.set(d.id, L.marker([lat, lng], { icon: stotaIcon(d.heading || 0) }).bindTooltip(`${esc(d.full_name)} (${d.stock_qty ?? '—'} دبة)`).addTo(map));
+            stotaMarkers.set(d.id, L.marker([lat, lng], { icon: stotaIcon(heading) }).bindTooltip(`${esc(d.full_name)} ⭐ ${Number(d.rating_avg || 5).toFixed(1)}`).addTo(map));
           }
         });
         for (const [id, m] of stotaMarkers.entries()) {
@@ -975,16 +1184,30 @@
 
       /* ================= HOME 3-STEP FLOW ================= */
       const getActiveOrder = () => state.orders.find((o) => ['pending', 'accepted', 'on_the_way'].includes(o.status));
+      const getLastDeliveredOrder = () => state.orders.find((o) => o.status === 'delivered' && Number(o.qty || 0) > 0);
 
       function renderHome() {
         const cnt = state.liveDrivers.length;
         const unit = Number(state.settings.cylinder_price || 7000);
-        const fee = Number(state.settings.delivery_fee ?? 1000);
+        const fee = isLoyaltyFreeDelivery() ? 0 : Number(state.settings.delivery_fee ?? 1000);
         document.getElementById('cust-drv-txt').textContent = `${cnt} ستوتة`;
         document.getElementById('cust-drv-dot').classList.toggle('off', cnt === 0);
         document.getElementById('c-s1-stotas').textContent = `${cnt} ستوتة`;
         document.getElementById('c-s1-price').textContent = fmt(unit);
-        document.getElementById('c-s1-fee').textContent = fmt(fee);
+        document.getElementById('c-s1-fee').textContent = fee === 0 ? 'مجاني 🎁' : fmt(fee);
+
+        const loyaltyHtml = renderLoyaltyHtml();
+        const lh = document.getElementById('c-loyalty-home');
+        if (lh) lh.innerHTML = loyaltyHtml;
+
+        const lastOrd = getLastDeliveredOrder();
+        const reBtn = document.getElementById('c-reorder-btn');
+        if (reBtn) {
+          reBtn.classList.toggle('hidden', !lastOrd);
+          if (lastOrd) {
+            document.getElementById('c-reorder-lbl').textContent = `كرر آخر طلب (${lastOrd.qty} دبة • ${lastOrd.area_name || 'الناصرية'})`;
+          }
+        }
 
         const active = getActiveOrder();
         document.getElementById('c-ord-badge').classList.toggle('hidden', !active);
@@ -998,6 +1221,8 @@
           const idx = active.status === 'pending' ? 0 : active.status === 'accepted' ? 1 : active.status === 'on_the_way' ? 2 : 3;
           const drvObj = state.allApprovedDrivers.find((d) => d.id === active.driver_id) || state.liveDrivers.find((d) => d.id === active.driver_id);
           const photoUrl = getPublicDriverPhotoUrl(drvObj?.stota_photo_url || '');
+          const drvRating = Number(drvObj?.rating_avg || 5).toFixed(1);
+          const drvRateCnt = Number(drvObj?.rating_count || 0);
 
           s3.innerHTML = active.status === 'pending'
             ? `<div class="radar-box">
@@ -1011,12 +1236,14 @@
               </div>`
             : `<div style="display:flex;flex-direction:column;gap:10px">
                 <div class="order-top"><strong>طلب #${esc(active.order_code || active.id.slice(0, 6))}</strong><span class="badge ${stBadge(active.status)}">${stLabel(active.status)}</span></div>
+                ${active.transfer_reason ? `<div class="badge b-orange" style="align-self:flex-start"><i class="fa-solid fa-arrows-rotate"></i> تم تحويل الطلب لمندوب أقرب: ${esc(active.transfer_reason)}</div>` : ''}
                 <div class="timeline">${['أُرسل', 'قُبل', 'في الطريق', 'تم التسليم'].map((lb, i) => `<div class="tl-step ${i <= idx ? 'done' : ''}"><div class="tl-dot"><i class="fa-solid ${i <= idx ? 'fa-check' : 'fa-circle'}"></i></div><span>${lb}</span></div>`).join('')}</div>
                 <div style="display:flex;gap:10px;align-items:center;background:var(--surface-2);padding:10px;border-radius:14px">
                   <img id="active-stota-img" class="stota-thumb" src="${esc(photoUrl)}" alt="الستوتة" onerror="this.src='${STOTA_PLACEHOLDER}'" />
-                  <div class="order-meta">
-                    <span>المندوب: <strong>${esc(active.driver_name || '-')}</strong></span>
+                  <div class="order-meta" style="flex:1">
+                    <span>المندوب: <strong>${esc(active.driver_name || '-')}</strong> <span class="rate-pill"><i class="fa-solid fa-star"></i> ${drvRating}${drvRateCnt ? ` (${drvRateCnt})` : ''}</span></span>
                     <span>الإجمالي: <strong>${fmt(active.total_price)}</strong></span>
+                    <span style="color:var(--teal);font-size:.73rem"><i class="fa-solid fa-satellite-dish"></i> تتبع GPS مباشر نشط الآن</span>
                   </div>
                 </div>
                 <div style="display:flex;gap:7px;flex-wrap:wrap">
@@ -1043,14 +1270,27 @@
 
       function renderPricing() {
         const unit = Number(state.settings.cylinder_price || 7000);
-        const fee = Number(state.settings.delivery_fee ?? 1000);
+        const freeLoyalty = isLoyaltyFreeDelivery();
+        const fee = freeLoyalty ? 0 : Number(state.settings.delivery_fee ?? 1000);
         const sub = unit * state.qty;
         const addTot = state.selectedAddons.reduce((s, id) => s + Number(state.addons.find((a) => a.id === id)?.price || 0), 0);
+        const discAmt = calcDiscountAmount(state.appliedDiscount, sub + addTot, fee);
+
         document.getElementById('c-qty').textContent = state.qty;
         document.getElementById('c-sub').textContent = fmt(sub);
-        document.getElementById('c-fee-tot').textContent = fmt(fee);
+        document.getElementById('c-fee-tot').textContent = freeLoyalty ? 'مجاني (مكافأة ولاء)' : fmt(fee);
         document.getElementById('c-add-tot').textContent = fmt(addTot);
-        document.getElementById('c-tot').textContent = fmt(sub + fee + addTot);
+
+        const discRow = document.getElementById('c-disc-row');
+        if (state.appliedDiscount && discAmt > 0) {
+          discRow.classList.remove('hidden');
+          document.getElementById('c-disc-lbl').textContent = `خصم (${state.appliedDiscount.code})`;
+          document.getElementById('c-disc-tot').textContent = `-${fmt(discAmt)}`;
+        } else {
+          discRow.classList.add('hidden');
+        }
+        document.getElementById('c-tot').textContent = fmt(Math.max(0, sub + fee + addTot - discAmt));
+
         document.getElementById('c-addons-wrap').classList.toggle('hidden', state.addons.length === 0);
         document.getElementById('c-addons-list').innerHTML = state.addons.map((a) => `<button type="button" class="addon-chip ${state.selectedAddons.includes(a.id) ? 'on' : ''}" data-aid="${esc(a.id)}">${esc(a.name)} (+${Number(a.price).toLocaleString('en-US')})</button>`).join('');
         document.querySelectorAll('[data-aid]').forEach((btn) => btn.onclick = () => {
@@ -1058,11 +1298,44 @@
           if (i === -1) state.selectedAddons.push(id); else state.selectedAddons.splice(i, 1);
           renderPricing();
         });
+
+        const avDiscs = getAvailableDiscounts();
+        const pillsEl = document.getElementById('c-discount-pills');
+        pillsEl.innerHTML = avDiscs.map((d) => `<button type="button" class="discount-pill" data-dcode="${esc(d.code)}">${esc(d.code)} • ${discountLabelText(d)}</button>`).join('');
+        pillsEl.querySelectorAll('[data-dcode]').forEach((p) => p.onclick = () => {
+          document.getElementById('c-coupon-in').value = p.dataset.dcode;
+          applyCouponCode(p.dataset.dcode);
+        });
       }
+
+      function applyCouponCode(rawCode) {
+        const code = String(rawCode || '').trim().toUpperCase();
+        if (!code) { state.appliedDiscount = null; renderPricing(); return toast('تم إزالة كود الخصم', 'warn'); }
+        const found = getAvailableDiscounts().find((d) => String(d.code).toUpperCase() === code);
+        if (!found) return toast('الكود غير صحيح أو منتهي الصلاحية', 'err');
+        state.appliedDiscount = found;
+        renderPricing();
+        toast(`تم تطبيق كود ${found.code}: ${discountLabelText(found)}`, 'ok');
+      }
+      document.getElementById('c-coupon-apply').onclick = () => applyCouponCode(document.getElementById('c-coupon-in').value);
 
       document.getElementById('c-start-order').onclick = () => { state.custStep = 2; renderHome(); };
       document.getElementById('c-back-s1').onclick = () => { state.custStep = 1; renderHome(); };
       document.getElementById('c-go-shop-cta').onclick = () => switchTab('shop');
+      document.getElementById('c-reorder-btn').onclick = () => {
+        const last = getLastDeliveredOrder();
+        if (!last) return;
+        state.qty = Math.max(1, Number(last.qty || 1));
+        if (last.area_name) document.getElementById('c-address').value = last.area_name.split(' - قرب ')[0];
+        if (last.lat && last.lng) {
+          state.custPos = { lat: Number(last.lat), lng: Number(last.lng) };
+          userPin?.setLatLng([state.custPos.lat, state.custPos.lng]);
+          map?.setView([state.custPos.lat, state.custPos.lng], 15);
+        }
+        state.custStep = 2;
+        renderHome();
+        toast('تم تعبئة تفاصيل آخر طلب — راجع وأرسل', 'ok');
+      };
       document.getElementById('c-minus').onclick = () => { if (state.qty > 1) { state.qty--; renderPricing(); } };
       document.getElementById('c-plus').onclick = () => { if (state.qty < 20) { state.qty++; renderPricing(); } };
       document.getElementById('c-add-gas-cart').onclick = () => {
@@ -1070,23 +1343,26 @@
         state.cart.gasAddonIds = Array.from(new Set([...(state.cart.gasAddonIds || []), ...state.selectedAddons]));
         saveCart(); renderCart(); toast(`تمت إضافة ${state.qty} أسطوانة إلى السلة`, 'ok');
       };
+
       document.getElementById('c-send-order').onclick = async () => {
         if (getActiveOrder()) return toast('لديك طلب نشط حالياً. أكمله أو ألغِه أولاً.', 'warn');
         if (!isInsideCoverage(state.custPos.lat, state.custPos.lng)) {
           return toast('عذراً! موقعك خارج منطقة التغطية المحددة من الإدارة.', 'err');
         }
         const unit = Number(state.settings.cylinder_price || 7000);
-        const fee = Number(state.settings.delivery_fee ?? 1000);
+        const freeLoyalty = isLoyaltyFreeDelivery();
+        const fee = freeLoyalty ? 0 : Number(state.settings.delivery_fee ?? 1000);
         const chosen = state.addons
           .filter((a) => state.selectedAddons.includes(a.id))
           .map((a) => ({ id: a.id, name: a.name, price: Number(a.price || 0) }));
         const addTot = chosen.reduce((s, a) => s + a.price, 0);
-        const total = unit * state.qty + fee + addTot;
+        const discAmt = calcDiscountAmount(state.appliedDiscount, unit * state.qty + addTot, fee);
+        const total = Math.max(0, unit * state.qty + fee + addTot - discAmt);
         const areaBase = document.getElementById('c-address').value.trim() || state.user.address || 'مركز الناصرية';
         const landmark = document.getElementById('c-landmark').value.trim();
         const area = landmark ? `${areaBase} - قرب ${landmark}` : areaBase;
         const userNote = document.getElementById('c-note').value.trim();
-        const finalNote = [landmark ? `نقطة دالة: ${landmark}` : '', userNote].filter(Boolean).join(' | ');
+        const finalNote = [landmark ? `نقطة دالة: ${landmark}` : '', freeLoyalty ? 'مكافأة ولاء: توصيل مجاني' : '', userNote].filter(Boolean).join(' | ');
         try {
           await supaFetch('orders', {
             method: 'POST',
@@ -1097,6 +1373,8 @@
               qty: state.qty,
               unit_price: unit,
               delivery_fee: fee,
+              discount_code: state.appliedDiscount ? state.appliedDiscount.code : null,
+              discount_amount: discAmt,
               addons_json: chosen,
               addons_total: addTot,
               total_price: total,
@@ -1109,8 +1387,16 @@
               dispatch_round: 1,
             }),
           });
-          sendTelegramAlert(`طلب غاز جديد:\nالزبون: ${state.user.full_name}\nالكمية: ${state.qty}\nالتوصيل: ${fmt(fee)}\nالإجمالي: ${fmt(total)}\nالعنوان: ${area}`);
+          if (state.appliedDiscount) {
+            await supaFetch(`discounts?id=eq.${state.appliedDiscount.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ used_count: Number(state.appliedDiscount.used_count || 0) + 1 }),
+            }).catch(() => {});
+          }
+          sendTelegramAlert(`طلب غاز جديد:\nالزبون: ${state.user.full_name}\nالكمية: ${state.qty}\nالخصم: ${fmt(discAmt)}\nالإجمالي: ${fmt(total)}\nالعنوان: ${area}`);
           state.selectedAddons = [];
+          state.appliedDiscount = null;
+          document.getElementById('c-coupon-in').value = '';
           document.getElementById('c-landmark').value = '';
           document.getElementById('c-note').value = '';
           toast('تم إرسال طلبك بنجاح!', 'ok');
@@ -1176,7 +1462,8 @@
           return;
         }
         const unit = Number(state.settings.cylinder_price || 7000);
-        const fee = Number(state.settings.delivery_fee ?? 1000);
+        const freeLoyalty = isLoyaltyFreeDelivery();
+        const fee = freeLoyalty ? 0 : Number(state.settings.delivery_fee ?? 1000);
         const gasQty = Number(state.cart.gasQty || 0);
         const chosenGasAddons = gasQty > 0
           ? state.addons.filter((a) => (state.cart.gasAddonIds || []).includes(a.id)).map((a) => ({ id: a.id, name: a.name, price: Number(a.price || 0) }))
@@ -1184,7 +1471,9 @@
         const gasAddonsTot = chosenGasAddons.reduce((s, a) => s + a.price, 0);
         const gasTot = gasQty * unit;
         const shopTot = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0);
-        const grand = gasTot + gasAddonsTot + shopTot + fee;
+        const discAmt = calcDiscountAmount(state.appliedDiscount, gasTot + gasAddonsTot + shopTot, fee);
+        const grand = Math.max(0, gasTot + gasAddonsTot + shopTot + fee - discAmt);
+
         box.innerHTML = `
           ${gasQty > 0 ? `<div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
             <div>
@@ -1200,11 +1489,19 @@
             <div class="stepper"><button type="button" class="step-btn" data-cm="${esc(it.id)}">-</button><strong>${it.qty}</strong><button type="button" class="step-btn" data-cp="${esc(it.id)}">+</button></div>
           </div>`).join('')}
           <div class="card pad">
+            <div class="field" style="margin-bottom:10px">
+              <label>كود خصم</label>
+              <div class="coupon-row">
+                <input id="cart-coupon-in" dir="ltr" value="${esc(state.appliedDiscount?.code || '')}" placeholder="مثال: WELCOME" />
+                <button type="button" class="btn btn-teal btn-sm" id="cart-coupon-btn">تطبيق</button>
+              </div>
+            </div>
             <div class="sum-list" style="border-top:none;padding-top:0">
               <div class="sum-row"><span>الغاز</span><strong>${fmt(gasTot)}</strong></div>
-              <div class="sum-row"><span>أجرة التوصيل</span><strong>${fmt(fee)}</strong></div>
+              <div class="sum-row"><span>أجرة التوصيل</span><strong>${freeLoyalty ? 'مجاني (مكافأة ولاء)' : fmt(fee)}</strong></div>
               ${gasAddonsTot > 0 ? `<div class="sum-row"><span>إضافات الغاز</span><strong>${fmt(gasAddonsTot)}</strong></div>` : ''}
               <div class="sum-row"><span>منتجات المتجر</span><strong>${fmt(shopTot)}</strong></div>
+              ${discAmt > 0 ? `<div class="sum-row discount"><span>خصم (${esc(state.appliedDiscount?.code)})</span><strong>-${fmt(discAmt)}</strong></div>` : ''}
               <div class="sum-row total"><span>الإجمالي النهائي</span><strong>${fmt(grand)}</strong></div>
             </div>
             <div class="g2" style="margin-top:12px">
@@ -1212,6 +1509,11 @@
               <button type="button" class="btn btn-ghost" id="cart-clr">تفريغ السلة</button>
             </div>
           </div>`;
+
+        box.querySelector('#cart-coupon-btn').onclick = () => {
+          applyCouponCode(box.querySelector('#cart-coupon-in').value);
+          renderCart();
+        };
         const gm = box.querySelector('#cg-m'), gp = box.querySelector('#cg-p');
         if (gm) gm.onclick = () => { state.cart.gasQty = Math.max(0, state.cart.gasQty - 1); if (state.cart.gasQty === 0) state.cart.gasAddonIds = []; saveCart(); renderCart(); };
         if (gp) gp.onclick = () => { state.cart.gasQty++; saveCart(); renderCart(); };
@@ -1237,7 +1539,7 @@
             <div class="field"><label>العنوان / الحي</label><input id="ck-addr" value="${esc(defaultAddr)}" /></div>
             <div class="field"><label>أقرب نقطة دالة</label><input id="ck-landmark" value="${esc(defaultLandmark)}" placeholder="قرب ساحة الحبوبي..." /></div>
             <div class="field"><label>ملاحظة إضافية</label><textarea id="ck-note" rows="2" placeholder="رقم الدار أو توجيهات..."></textarea></div>
-            <div class="order-meta"><strong>أجرة التوصيل: ${fmt(fee)} • الإجمالي النهائي: ${fmt(grand)}</strong></div>
+            <div class="order-meta"><strong>أجرة التوصيل: ${freeLoyalty ? 'مجاني' : fmt(fee)} • الإجمالي النهائي: ${fmt(grand)}</strong></div>
             <button type="button" class="btn btn-primary btn-block" id="ck-ok">تأكيد وإرسال الطلب</button>
           `);
           m.querySelector('#ck-ok').onclick = async () => {
@@ -1259,10 +1561,12 @@
                   qty: gasQty,
                   unit_price: gasQty > 0 ? unit : 0,
                   delivery_fee: fee,
+                  discount_code: state.appliedDiscount ? state.appliedDiscount.code : null,
+                  discount_amount: discAmt,
                   addons_json: allAddons,
                   addons_total: gasAddonsTot + shopTot,
                   total_price: grand,
-                  note: [gasQty === 0 ? 'طلب متجر فقط' : '', shopNote, landmark ? `نقطة دالة: ${landmark}` : '', noteExtra].filter(Boolean).join(' | '),
+                  note: [gasQty === 0 ? 'طلب متجر فقط' : '', shopNote, freeLoyalty ? 'مكافأة ولاء: توصيل مجاني' : '', landmark ? `نقطة دالة: ${landmark}` : '', noteExtra].filter(Boolean).join(' | '),
                   lat: state.custPos.lat,
                   lng: state.custPos.lng,
                   area_name: addr,
@@ -1271,19 +1575,26 @@
                   dispatch_round: 1,
                 }),
               });
+              if (state.appliedDiscount) {
+                await supaFetch(`discounts?id=eq.${state.appliedDiscount.id}`, {
+                  method: 'PATCH',
+                  body: JSON.stringify({ used_count: Number(state.appliedDiscount.used_count || 0) + 1 }),
+                }).catch(() => {});
+              }
               for (const it of state.cart.items) {
                 const p = state.shopProducts.find((x) => x.id === it.id);
                 if (p) await supaFetch(`shop_products?id=eq.${p.id}`, { method: 'PATCH', body: JSON.stringify({ stock_qty: Math.max(0, Number(p.stock_qty || 0) - it.qty) }) }).catch(() => {});
               }
-              sendTelegramAlert(`طلب جديد (السلة):\nالزبون: ${state.user.full_name}\nأسطوانات: ${gasQty}\nالتوصيل: ${fmt(fee)}\nالإجمالي: ${fmt(grand)}\nالعنوان: ${addr}`);
+              sendTelegramAlert(`طلب جديد (السلة):\nالزبون: ${state.user.full_name}\nأسطوانات: ${gasQty}\nالخصم: ${fmt(discAmt)}\nالإجمالي: ${fmt(grand)}\nالعنوان: ${addr}`);
               state.cart = { gasQty: 0, gasAddonIds: [], items: [] };
+              state.appliedDiscount = null;
               saveCart(); closeModal(); toast('تم إرسال الطلب بنجاح!', 'ok'); await syncLive(); switchTab('orders');
             } catch (e) { toast(e.message, 'err'); }
           };
         };
       }
 
-      /* ================= ORDERS, RATING & CANCEL ================= */
+      /* ================= ORDERS, REAL RATING & CANCEL ================= */
       function openCancelModal(ord) {
         const m = openModal('سبب إلغاء الطلب', `
           <select id="cr-sel"><option>تأخر المندوب</option><option>تغيّر الموعد</option><option>خطأ في الكمية أو العنوان</option></select>
@@ -1299,7 +1610,8 @@
 
       function openRatingModal(ord) {
         let stars = 5;
-        const m = openModal('تقييم الخدمة', `
+        const m = openModal('تقييم المندوب والخدمة', `
+          <div class="muted" style="text-align:center">المندوب: <strong>${esc(ord.driver_name || '-')}</strong></div>
           <div class="stars" id="sp">${[1, 2, 3, 4, 5].map((n) => `<i class="fa-solid fa-star on" data-s="${n}"></i>`).join('')}</div>
           <textarea id="r-note" rows="2" placeholder="اكتب ملاحظتك عن المندوب والخدمة..."></textarea>
           <button type="button" class="btn btn-teal btn-block" id="r-ok">إرسال التقييم</button>
@@ -1310,8 +1622,25 @@
         });
         m.querySelector('#r-ok').onclick = async () => {
           try {
-            await supaFetch(`orders?id=eq.${ord.id}`, { method: 'PATCH', body: JSON.stringify({ rating: stars, rating_note: m.querySelector('#r-note').value.trim() }) });
-            closeModal(); toast(`شكراً! تم تسجيل تقييم ${stars} نجوم`, 'ok'); syncLive();
+            await supaFetch(`orders?id=eq.${ord.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ driver_rating: stars, rating_note: m.querySelector('#r-note').value.trim() }),
+            });
+            // تحديث المتوسط الحقيقي في جدول drivers
+            if (ord.driver_id) {
+              const drvRows = await supaFetch(`drivers?id=eq.${ord.driver_id}&select=rating_avg,rating_count`).catch(() => []);
+              if (drvRows && drvRows[0]) {
+                const oldCnt = Number(drvRows[0].rating_count || 0);
+                const oldAvg = Number(drvRows[0].rating_avg || 5);
+                const newCnt = oldCnt + 1;
+                const newAvg = Number((((oldAvg * oldCnt) + stars) / newCnt).toFixed(2));
+                await supaFetch(`drivers?id=eq.${ord.driver_id}`, {
+                  method: 'PATCH',
+                  body: JSON.stringify({ rating_avg: newAvg, rating_count: newCnt }),
+                }).catch(() => {});
+              }
+            }
+            closeModal(); toast(`شكراً! تم تسجيل تقييمك الحقيقي (${stars} نجوم)`, 'ok'); syncLive();
           } catch (e) { toast(e.message, 'err'); }
         };
       }
@@ -1330,13 +1659,14 @@
         box.innerHTML = list.map((o) => `<div class="card order-card">
           <div class="order-top"><strong>طلب #${esc(o.order_code || o.id.slice(0, 6))}</strong><span class="badge ${stBadge(o.status)}">${stLabel(o.status)}</span></div>
           <div class="order-meta">
-            <span>الكمية: ${o.qty} • التوصيل: ${fmt(o.delivery_fee || 0)} • الإجمالي: <strong>${fmt(o.total_price)}</strong></span>
+            <span>الكمية: ${o.qty} • التوصيل: ${fmt(o.delivery_fee || 0)}${Number(o.discount_amount || 0) > 0 ? ` • خصم: -${fmt(o.discount_amount)}` : ''} • الإجمالي: <strong>${fmt(o.total_price)}</strong></span>
             <span>العنوان: ${esc(o.area_name || 'الناصرية')}</span>
+            ${o.driver_rating ? `<span class="rate-pill" style="align-self:flex-start"><i class="fa-solid fa-star"></i> تقييمك: ${o.driver_rating}/5</span>` : ''}
             ${o.note ? `<span>ملاحظة: ${esc(o.note)}</span>` : ''}
           </div>
           <div style="display:flex;gap:7px;flex-wrap:wrap">
             ${['pending', 'accepted', 'on_the_way'].includes(o.status) ? `<button type="button" class="btn btn-danger btn-sm" data-cancel="${esc(o.id)}">إلغاء</button>` : ''}
-            ${o.status === 'delivered' && !o.rating ? `<button type="button" class="btn btn-orange btn-sm" data-rate="${esc(o.id)}"><i class="fa-solid fa-star"></i> تقييم</button>` : ''}
+            ${o.status === 'delivered' && !o.driver_rating && !o.rating ? `<button type="button" class="btn btn-orange btn-sm" data-rate="${esc(o.id)}"><i class="fa-solid fa-star"></i> تقييم المندوب</button>` : ''}
             <button type="button" class="btn btn-ghost btn-sm" data-sup="${esc(o.id)}"><i class="fa-solid fa-headset"></i> بلاغ / دعم</button>
           </div>
         </div>`).join('');
@@ -1358,6 +1688,11 @@
         document.getElementById('cp-stat-all').textContent = state.orders.length;
         document.getElementById('cp-stat-done').textContent = state.orders.filter((o) => o.status === 'delivered').length;
         document.getElementById('cp-stat-tkt').textContent = state.tickets.filter((t) => t.status !== 'resolved').length;
+        const rAvg = Number(state.user.rating_avg || 5).toFixed(1);
+        const rCnt = Number(state.user.rating_count || 0);
+        document.getElementById('cp-rating-badge').innerHTML = `<i class="fa-solid fa-star"></i> ${rAvg}${rCnt ? ` (${rCnt})` : ''}`;
+        const lp = document.getElementById('c-loyalty-profile');
+        if (lp) lp.innerHTML = renderLoyaltyHtml();
         const perm = ('Notification' in window) ? Notification.permission : 'denied';
         document.getElementById('m-notif-sub').textContent = perm === 'granted' ? 'الإشعارات مفعّلة بنجاح' : 'اضغط لتفعيل تنبيهات حالة الطلب';
       }
@@ -1437,7 +1772,7 @@
         <p class="muted" style="line-height:1.7">منصة <strong>دبّتي</strong> لطلب أسطوانات الغاز المنزلي ومستلزماتها مع تتبع مباشر للستوتات المتاحة حولك ودعم فني 24/7.</p>
       `);
 
-      function renderAll() { renderHome(); renderShop(); renderCart(); renderOrders(); renderProfile(); }
+      function renderAll() { renderBanners(); renderHome(); renderShop(); renderCart(); renderOrders(); renderProfile(); }
       function switchTab(t) {
         document.querySelectorAll('#view-customer .tab').forEach((x) => x.classList.remove('active'));
         document.getElementById(`c-tab-${t}`).classList.add('active');
