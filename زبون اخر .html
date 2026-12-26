@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>دبّتي | DABBATI – الغاز لباب بيتك</title>
+  <!-- Font Awesome 6.5.2 & Leaflet 1.9.4 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+    :root {
+      --navy: #101E35;
+      --navy-2: #172A49;
+      --teal: #16A6A1;
+      --teal-h: #0F8B87;
+      --orange: #F59E0B;
+      --orange-h: #D97706;
+      --danger: #EF4444;
+      --success: #10B981;
+      --bg: #F3F6FA;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --shadow: 0 8px 24px rgba(16, 30, 53, 0.08);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+    [data-theme="dark"] {
+      --bg: #0B1220;
+      --surface: #121E32;
+      --surface-2: #182742;
+      --border: #253654;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      direction: rtl;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 0.93rem; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
+
+    /* Views */
+    .view { display: none; min-height: 100vh; }
+    .view.active { display: block; animation: fadeUp 0.22s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Auth Screen (Upgraded Customer Portal - V2) */
+    .view-auth.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: max(20px, var(--safe-t)) 16px max(24px, var(--safe-b));
+      background:
+        radial-gradient(circle at 15% 18%, rgba(22, 166, 161, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 82%, rgba(245, 158, 11, 0.10) 0%, transparent 38%),
+        linear-gradient(155deg, #EEF4F8 0%, #E6EFF5 55%, #DDEAEF 100%);
+      position: relative;
+    }
+    [data-theme="dark"] .view-auth.active {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(22, 166, 161, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 82% 80%, rgba(245, 158, 11, 0.08) 0%, transparent 36%),
+        linear-gradient(155deg, #070D19 0%, #0B1526 55%, #0E2334 100%);
+    }
+    .auth-shell {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border-radius: 28px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(16, 30, 53, 0.12), 0 4px 14px rgba(16, 30, 53, 0.05);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    [data-theme="dark"] .auth-shell {
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.52);
+    }
+    .auth-hero {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(22, 166, 161, 0.28) 0%, transparent 62%),
+        linear-gradient(145deg, #0D192D 0%, var(--navy) 52%, #113948 100%);
+      color: #fff;
+      padding: 32px 22px 22px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .auth-hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+    .auth-hero > * { position: relative; z-index: 1; }
+    .auth-hero-top {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+    }
+    .auth-theme-toggle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      transition: background 0.18s ease, transform 0.15s ease;
+    }
+    .auth-theme-toggle:hover { background: rgba(255, 255, 255, 0.2); }
+    .auth-logo-ring {
+      display: inline-flex;
+      padding: 8px;
+      border-radius: 26px;
+      background: rgba(22, 166, 161, 0.14);
+      border: 1px solid rgba(94, 234, 212, 0.26);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      margin-bottom: 6px;
+    }
+    .auth-brand {
+      font-size: 1.72rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+    .auth-brand span {
+      font-size: 0.88rem;
+      color: var(--orange);
+      margin-right: 6px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .auth-sub {
+      font-size: 0.86rem;
+      color: #5EEAD4;
+      font-weight: 700;
+    }
+    .auth-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .auth-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #E2E8F0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .auth-pill i { color: var(--orange); font-size: 0.72rem; }
+    .auth-body {
+      padding: 22px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--surface);
+    }
+    .auth-form-head {
+      margin-bottom: 14px;
+      text-align: right;
+    }
+    .auth-form-head strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .auth-form-head small {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .auth-shell .seg {
+      border-radius: 14px;
+      padding: 4px;
+      margin-bottom: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .auth-shell .seg button {
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.86rem;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .auth-shell .seg button.active {
+      box-shadow: 0 4px 12px rgba(16, 30, 53, 0.2);
+    }
+    [data-theme="dark"] .auth-shell .seg button.active {
+      box-shadow: 0 4px 14px rgba(22, 166, 161, 0.3);
+    }
+    .auth-shell .err-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      animation: authSlide 0.2s ease;
+    }
+    .auth-shell .err-box::before {
+      content: "\f06a";
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .auth-form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .auth-reg-anim {
+      animation: authSlide 0.22s ease;
+    }
+    @keyframes authSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .auth-shell .field label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1px;
+    }
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .auth-input-ico {
+      position: absolute;
+      right: 13px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      pointer-events: none;
+      transition: color 0.16s ease;
+      z-index: 2;
+    }
+    .auth-input-wrap input {
+      height: 46px;
+      padding: 10px 38px 10px 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .auth-input-wrap input[dir="ltr"] {
+      padding-right: 38px;
+      padding-left: 14px;
+      text-align: right;
+    }
+    .auth-input-wrap input::placeholder {
+      color: var(--muted);
+      opacity: 0.72;
+    }
+    .auth-input-wrap:focus-within .auth-input-ico {
+      color: var(--teal);
+    }
+    .auth-input-wrap input:focus {
+      border-color: var(--teal);
+      background: var(--surface);
+      box-shadow: 0 0 0 3.5px rgba(22, 166, 161, 0.16);
+    }
+    .auth-submit-btn {
+      min-height: 48px;
+      margin-top: 4px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-h) 100%);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(22, 166, 161, 0.28);
+      transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .auth-submit-btn:hover {
+      filter: brightness(1.04);
+      box-shadow: 0 12px 26px rgba(22, 166, 161, 0.36);
+    }
+    .auth-submit-btn:active { transform: scale(0.985); }
+    .auth-footer-note {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .auth-footer-note i { color: var(--teal); }
+    @media (min-width: 900px) {
+      .view-auth.active { padding: 32px 24px; }
+      .auth-shell {
+        max-width: 880px;
+        display: grid;
+        grid-template-columns: 0.92fr 1.08fr;
+        min-height: 540px;
+      }
+      .auth-hero {
+        padding: 40px 28px;
+        text-align: center;
+      }
+      .auth-hero-top { top: 18px; left: 18px; }
+      .auth-logo-ring { padding: 12px; border-radius: 30px; margin-bottom: 10px; }
+      .auth-brand { font-size: 2rem; }
+      .auth-sub { font-size: 0.92rem; }
+      .auth-pills { margin-top: 18px; gap: 8px; }
+      .auth-pill { font-size: 0.76rem; padding: 6px 12px; }
+      .auth-body { padding: 34px 36px; }
+    }
+    @media (max-width: 380px) {
+      .auth-shell { border-radius: 22px; }
+      .auth-hero { padding: 26px 16px 18px; }
+      .auth-body { padding: 18px 15px 18px; }
+      .auth-brand { font-size: 1.52rem; }
+      .auth-pill { font-size: 0.69rem; padding: 4px 8px; }
+    }
+
+    /* Topbar & Responsive Layout */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      padding: max(10px, var(--safe-t)) 14px 10px;
+      padding-right: max(14px, 14px);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      text-align: right;
+    }
+    .brand-inline strong { display: block; font-size: 0.96rem; line-height: 1.15; }
+    .brand-inline small { display: block; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
+    .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.73rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+    .dot.off { background: #94A3B8; }
+
+    .main { max-width: 1180px; margin: 0 auto; padding: 12px 12px calc(82px + var(--safe-b)); }
+    .tab { display: none; flex-direction: column; gap: 12px; }
+    .tab.active { display: flex; }
+
+    .split-layout { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    .g2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 641px) {
+      .g2 { grid-template-columns: 1fr 1fr; }
+      .shop-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 1025px) {
+      .split-layout { grid-template-columns: 1.25fr 0.75fr; gap: 16px; }
+      .map-hero { height: calc(100vh - 180px) !important; min-height: 480px; }
+      .shop-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    /* Cards & Buttons */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
+    .pad { padding: 14px; }
+    .sec-title { font-size: 0.96rem; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+    .sec-title i { color: var(--teal); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s, opacity 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 11px; font-size: 0.79rem; border-radius: 10px; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-orange { background: var(--orange); color: #101E35; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    /* Forms */
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 0.8rem; font-weight: 700; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.16);
+    }
+    .err-box {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #B91C1C;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .err-box { color: #FCA5A5; }
+
+    /* Map & Radar */
+    .map-wrap { position: relative; overflow: hidden; }
+    .map-hero { width: 100%; height: 54vh; min-height: 310px; background: #DBEAFE; z-index: 1; }
+    .map-fabs { position: absolute; top: 10px; left: 10px; z-index: 400; display: flex; flex-direction: column; gap: 6px; }
+    .fab {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--navy);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+    .fab.light { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .zone-bar {
+      padding: 9px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.1);
+      color: #047857;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .zone-bar.warn { background: rgba(245, 158, 11, 0.14); color: #B45309; }
+    [data-theme="dark"] .zone-bar { color: #6EE7B7; }
+    [data-theme="dark"] .zone-bar.warn { color: #FCD34D; }
+
+    .radar-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; gap: 10px; }
+    .radar-ring {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: rgba(22, 166, 161, 0.16);
+      display: grid;
+      place-items: center;
+      color: var(--teal);
+      font-size: 2rem;
+    }
+    .radar-ring::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      animation: pulse 1.5s infinite ease-out;
+    }
+    @keyframes pulse { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.45); opacity: 0; } }
+    .leaflet-marker-icon.stota-smooth { transition: transform 1.8s linear !important; }
+    .stota-marker { transition: transform 0.9s linear; display: grid; place-items: center; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
+
+    /* Shop */
+    .chips-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .prod-card { display: flex; flex-direction: column; overflow: hidden; }
+    .prod-img-wrap { position: relative; width: 100%; aspect-ratio: 1 / 0.82; background: var(--surface-2); overflow: hidden; }
+    .prod-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-badge-pos { position: absolute; top: 8px; right: 8px; }
+    .prod-body { padding: 10px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+    .prod-title { font-size: 0.9rem; font-weight: 800; line-height: 1.25; }
+    .prod-desc { font-size: 0.75rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .prod-price { font-size: 0.98rem; font-weight: 800; color: var(--teal); margin-top: auto; }
+
+    /* Profile */
+    .profile-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #123747 100%);
+      color: #fff;
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar-lg {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      color: #5EEAD4;
+      flex-shrink: 0;
+    }
+    .menu-list { display: flex; flex-direction: column; gap: 8px; }
+    .menu-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-align: right;
+      cursor: pointer;
+    }
+    .menu-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 1.1rem; flex-shrink: 0; }
+    .menu-row strong { display: block; font-size: 0.92rem; font-weight: 800; }
+    .menu-row small { display: block; font-size: 0.74rem; color: var(--muted); }
+
+    /* Stepper, Addons, Summary, Timeline */
+    .qty-row { display: flex; align-items: center; justify-content: space-between; background: var(--surface-2); padding: 8px 12px; border-radius: 12px; font-weight: 700; }
+    .stepper { display: flex; align-items: center; gap: 10px; }
+    .step-btn { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; display: grid; place-items: center; }
+    .addon-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .addon-chip.on { background: rgba(22, 166, 161, 0.14); border-color: var(--teal); color: var(--teal); }
+    .sum-list { display: flex; flex-direction: column; gap: 5px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.87rem; }
+    .sum-row { display: flex; justify-content: space-between; color: var(--muted); }
+    .sum-row strong { color: var(--text); }
+    .sum-row.total { font-size: 1.05rem; font-weight: 800; padding-top: 6px; border-top: 1px solid var(--border); color: var(--text); }
+    .sum-row.total strong { color: var(--orange-h); }
+    .timeline { display: flex; justify-content: space-between; position: relative; margin: 10px 0 6px; padding: 0 4px; }
+    .timeline::before { content: ''; position: absolute; top: 12px; left: 16px; right: 16px; height: 3px; background: var(--border); z-index: 0; }
+    .tl-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.69rem; font-weight: 700; color: var(--muted); flex: 1; text-align: center; }
+    .tl-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--surface-2); border: 2px solid var(--border); display: grid; place-items: center; font-size: 0.7rem; }
+    .tl-step.done { color: var(--teal); }
+    .tl-step.done .tl-dot { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    /* Badges, Seg, Bottom Nav */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; white-space: nowrap; }
+    .b-teal { background: rgba(22, 166, 161, 0.14); color: var(--teal); }
+    .b-orange { background: rgba(245, 158, 11, 0.16); color: #B45309; }
+    .b-green { background: rgba(16, 185, 129, 0.15); color: #047857; }
+    .b-red { background: rgba(239, 68, 68, 0.15); color: #B91C1C; }
+    .b-red-solid { background: var(--danger); color: #fff; }
+    .seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 4px; gap: 4px; }
+    .seg button { flex: 1; border: none; background: transparent; color: var(--muted); font-weight: 700; padding: 8px; border-radius: 9px; cursor: pointer; }
+    .seg button.active { background: var(--navy); color: #fff; }
+    [data-theme="dark"] .seg button.active { background: var(--teal); }
+
+    .kpi { padding: 12px; text-align: center; }
+    .kpi span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .kpi strong { display: block; font-size: 1.08rem; font-weight: 800; }
+    .order-card { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .order-meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+    .stota-thumb { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); background: var(--surface-2); flex-shrink: 0; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 600;
+      height: calc(66px + var(--safe-b));
+      padding-bottom: var(--safe-b);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .nav-btn { position: relative; flex: 1; background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.69rem; font-weight: 700; cursor: pointer; padding: 4px 0; }
+    .nav-btn i { font-size: 1.1rem; }
+    .nav-btn.active { color: var(--teal); }
+    .nav-badge { position: absolute; top: 0; left: 22%; min-width: 17px; height: 17px; border-radius: 999px; background: var(--orange); color: #101E35; font-size: 0.64rem; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
+
+    /* Notifications, Modal, Toast */
+    .inapp-banner {
+      position: fixed;
+      top: max(10px, var(--safe-t));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      width: min(94vw, 420px);
+      background: var(--navy);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+    .modal-bg { position: fixed; inset: 0; z-index: 1200; background: rgba(15, 23, 42, 0.58); display: grid; place-items: center; padding: 14px; }
+    .modal { width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; background: var(--surface); border-radius: 20px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .modal-h { padding: 13px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .modal-b { padding: 15px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .stars { display: flex; justify-content: center; gap: 10px; font-size: 1.9rem; margin: 8px 0; }
+    .stars i { cursor: pointer; color: #CBD5E1; }
+    .stars i.on { color: var(--orange); }
+    .toasts { position: fixed; bottom: calc(78px + var(--safe-b)); left: 50%; transform: translateX(-50%); z-index: 1500; display: flex; flex-direction: column; gap: 7px; width: min(92vw, 380px); pointer-events: none; }
+    .toast { padding: 10px 14px; border-radius: 12px; background: var(--navy); color: #fff; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); }
+    .toast.ok { background: #047857; }
+    .toast.err { background: #B91C1C; }
+    .toast.warn { background: #B45309; }
+  </style>
+</head>
+<body>
+
+  <!-- Sliding In-App Notification Banner -->
+  <div id="inapp-banner" class="inapp-banner hidden">
+    <i class="fa-solid fa-fire-flame-simple" style="color:var(--orange);font-size:1.2rem"></i>
+    <div style="flex:1;font-size:.82rem;font-weight:700" id="inapp-banner-txt">إشعار جديد</div>
+    <button type="button" class="icon-btn" style="width:28px;height:28px;background:rgba(255,255,255,.12);color:#fff;border:none" onclick="document.getElementById('inapp-banner').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+
+  <!-- 1. CUSTOMER AUTH SCREEN -->
+  <section id="view-auth" class="view view-auth active">
+    <div class="auth-shell">
+      <div class="auth-hero">
+        <div class="auth-hero-top">
+          <button type="button" class="icon-btn auth-theme-toggle" data-theme-btn aria-label="تبديل المظهر"><i class="fa-solid fa-moon"></i></button>
+        </div>
+        <div class="auth-logo-ring">
+          <svg viewBox="0 0 120 120" width="76" height="76" style="display:block;margin:0 auto">
+          <rect x="4" y="4" width="112" height="112" rx="28" fill="#101E35" stroke="rgba(255,255,255,.2)" stroke-width="2"/>
+          <rect x="46" y="40" width="28" height="8" rx="4" fill="#CBD5E1"/>
+          <path d="M40 44 C40 35, 80 35, 80 44" fill="none" stroke="#16A6A1" stroke-width="5" stroke-linecap="round"/>
+          <rect x="33" y="46" width="54" height="50" rx="16" fill="#16A6A1"/>
+          <rect x="33" y="66" width="54" height="10" fill="#101E35" opacity=".2"/>
+          <rect x="40" y="94" width="40" height="7" rx="3.5" fill="#0D7370"/>
+          <path d="M60 12 C60 12, 72 21, 70 30 C69 34, 65 37, 60 37 C55 37, 51 34, 50 30 C48 21, 60 12, 60 12 Z" fill="#F59E0B"/>
+          <path d="M60 20 C60 20, 65 25, 64 30 C63.5 32.5, 62 34, 60 34 C58 34, 56.5 32.5, 56 30 C55 25, 60 20, 60 20 Z" fill="#FFF" opacity=".92"/>
+        </svg>
+        </div>
+        <div class="auth-brand">دبّتي <span>DABBATI</span></div>
+        <div class="auth-sub">الغاز لباب بيتك • الناصرية</div>
+        <div class="auth-pills">
+          <span class="auth-pill"><i class="fa-solid fa-location-dot"></i> الناصرية</span>
+          <span class="auth-pill"><i class="fa-solid fa-route"></i> تتبع مباشر</span>
+          <span class="auth-pill"><i class="fa-solid fa-headset"></i> دعم 24/7</span>
+        </div>
+      </div>
+
+      <div class="auth-body">
+        <div class="auth-form-head">
+          <strong>بوابة الزبون</strong>
+          <small>سجّل دخولك أو أنشئ حساباً جديداً للطلب</small>
+        </div>
+        <div class="seg" id="ca-seg">
+          <button type="button" class="active" data-m="login">تسجيل دخول</button>
+          <button type="button" data-m="register">إنشاء حساب</button>
+        </div>
+        <div id="ca-err" class="err-box hidden"></div>
+        <form id="ca-form" class="auth-form-stack">
+          <div id="ca-reg-name" class="field hidden auth-reg-anim">
+            <label for="ca-name">الاسم الكامل</label>
+            <div class="auth-input-wrap">
+              <i class="fa-solid fa-user auth-input-ico" aria-hidden="true"></i>
+              <input id="ca-name" placeholder="مثال: أحمد علي" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ca-phone">رقم الهاتف</label>
+            <div class="auth-input-wrap">
+              <i class="fa-solid fa-phone auth-input-ico" aria-hidden="true"></i>
+              <input id="ca-phone" type="tel" dir="ltr" required placeholder="07801234567" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="ca-pass">كلمة المرور</label>
+            <div class="auth-input-wrap">
+              <i class="fa-solid fa-lock auth-input-ico" aria-hidden="true"></i>
+              <input id="ca-pass" type="password" required placeholder="••••••" />
+            </div>
+          </div>
+          <div id="ca-reg-extra" class="hidden auth-reg-anim auth-form-stack">
+            <div class="field">
+              <label for="ca-pass2">تأكيد كلمة المرور</label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-shield-halved auth-input-ico" aria-hidden="true"></i>
+                <input id="ca-pass2" type="password" placeholder="••••••" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="ca-addr">العنوان / الحي في الناصرية</label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-location-dot auth-input-ico" aria-hidden="true"></i>
+                <input id="ca-addr" placeholder="مثال: حي الحبوبي - شارع النيل" />
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-teal btn-block auth-submit-btn" id="ca-submit">
+            <i class="fa-solid fa-right-to-bracket"></i> دخول الزبون
+          </button>
+        </form>
+        <div class="auth-footer-note">
+          <i class="fa-solid fa-fire-flame-simple"></i>
+          <span>منصة دبّتي • تطبيق الزبون</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. CUSTOMER APP (5 TABS) -->
+  <section id="view-customer" class="view">
+    <header class="topbar">
+      <div class="brand-inline">
+        <span class="badge b-teal" style="padding:7px 9px"><i class="fa-solid fa-fire-flame-simple"></i></span>
+        <div>
+          <strong>دبّتي</strong>
+          <small id="cust-top-name">زبون • الناصرية</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="status-pill"><span class="dot" id="cust-drv-dot"></span><span id="cust-drv-txt">0 ستوتة</span></span>
+        <button type="button" class="icon-btn" id="cust-notif-btn" title="تفعيل الإشعارات"><i class="fa-solid fa-bell"></i></button>
+        <button type="button" class="icon-btn" data-theme-btn title="تبديل المظهر"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Tab 1: Home / 3-Step Ordering -->
+      <div id="c-tab-home" class="tab active">
+        <div class="split-layout">
+          <div class="card map-wrap">
+            <div id="cust-map" class="map-hero"></div>
+            <div class="map-fabs">
+              <button type="button" class="fab" id="btn-cust-gps"><i class="fa-solid fa-location-crosshairs"></i> موقعي GPS</button>
+              <button type="button" class="fab light" id="btn-toggle-zones"><i class="fa-solid fa-layer-group"></i> مناطق التغطية</button>
+            </div>
+            <div class="zone-bar" id="cust-zone-bar"><i class="fa-solid fa-circle-check"></i><span>داخل منطقة التغطية: مركز الناصرية</span></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <!-- Step 1 -->
+            <div id="c-step-1" class="card pad" style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                <div>
+                  <strong style="font-size:1.06rem">اطلب أسطوانة غاز لباب بيتك</strong>
+                  <div class="muted">السعر الرسمي: <strong id="c-s1-price">7,000 د.ع</strong> للأسطوانة</div>
+                </div>
+                <span class="badge b-teal" id="c-s1-stotas">0 ستوتة</span>
+              </div>
+              <button type="button" class="btn btn-teal btn-block" id="c-start-order"><i class="fa-solid fa-fire-flame-simple"></i> اطلب غاز الآن</button>
+              <button type="button" class="btn btn-ghost btn-block btn-sm" id="c-go-shop-cta"><i class="fa-solid fa-store"></i> تصفح متجر المستلزمات</button>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="c-step-2" class="card pad hidden" style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>تحديد الموقع والكمية</strong>
+                <button type="button" class="btn btn-ghost btn-sm" id="c-back-s1">رجوع</button>
+              </div>
+              <div class="g2">
+                <div class="field"><label>العنوان / الحي</label><input id="c-address" placeholder="مركز الناصرية" /></div>
+                <div class="field"><label>أقرب نقطة دالة</label><input id="c-landmark" placeholder="قرب ساحة الحبوبي" /></div>
+              </div>
+              <div class="qty-row">
+                <span>عدد الأسطوانات</span>
+                <div class="stepper">
+                  <button type="button" class="step-btn" id="c-minus"><i class="fa-solid fa-minus"></i></button>
+                  <strong id="c-qty" style="font-size:1.15rem">1</strong>
+                  <button type="button" class="step-btn" id="c-plus"><i class="fa-solid fa-plus"></i></button>
+                </div>
+              </div>
+              <div id="c-addons-wrap" class="hidden">
+                <div class="muted" style="font-weight:700;margin-bottom:5px">إضافات اختيارية:</div>
+                <div id="c-addons-list" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+              </div>
+              <div class="field"><label>ملاحظة للمندوب (اختياري)</label><input id="c-note" placeholder="رقم الدار أو الطابق..." /></div>
+              <div class="sum-list">
+                <div class="sum-row"><span>قيمة الأسطوانات</span><strong id="c-sub">7,000 د.ع</strong></div>
+                <div class="sum-row"><span>الإضافات</span><strong id="c-add-tot">0 د.ع</strong></div>
+                <div class="sum-row total"><span>الإجمالي</span><strong id="c-tot">7,000 د.ع</strong></div>
+              </div>
+              <div class="g2">
+                <button type="button" class="btn btn-ghost" id="c-add-gas-cart"><i class="fa-solid fa-cart-plus"></i> إضافة إلى السلة</button>
+                <button type="button" class="btn btn-primary" id="c-send-order"><i class="fa-solid fa-paper-plane"></i> تأكيد وإرسال الطلب</button>
+              </div>
+            </div>
+
+            <!-- Step 3: Active Order Lock / Radar -->
+            <div id="c-step-3" class="card pad hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Shop -->
+      <div id="c-tab-shop" class="tab">
+        <div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <strong style="font-size:1.05rem"><i class="fa-solid fa-store" style="color:var(--teal)"></i> متجر مستلزمات الغاز</strong>
+            <div class="muted">صوندات، منظمات، رؤوس طباخ وملحقات أصلية</div>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="shop-refresh"><i class="fa-solid fa-rotate"></i> تحديث</button>
+        </div>
+        <div class="chips-row" id="shop-cats"></div>
+        <div id="shop-grid" class="shop-grid"></div>
+      </div>
+
+      <!-- Tab 3: Unified Cart -->
+      <div id="c-tab-cart" class="tab">
+        <div id="c-cart-box" style="display:flex;flex-direction:column;gap:12px"></div>
+      </div>
+
+      <!-- Tab 4: Orders -->
+      <div id="c-tab-orders" class="tab">
+        <div class="seg" id="c-ord-seg">
+          <button type="button" class="active" data-f="active">الحالية</button>
+          <button type="button" data-f="completed">المكتملة</button>
+          <button type="button" data-f="cancelled">الملغاة</button>
+        </div>
+        <div id="c-orders-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <!-- Tab 5: Profile -->
+      <div id="c-tab-profile" class="tab">
+        <div class="profile-hero">
+          <div class="avatar-lg"><i class="fa-solid fa-user"></i></div>
+          <div style="flex:1;min-width:0">
+            <strong id="cp-name" style="font-size:1.15rem;display:block">-</strong>
+            <small id="cp-phone" dir="ltr" style="color:rgba(255,255,255,.8);display:block">-</small>
+            <small id="cp-addr" style="color:#5EEAD4;display:block;font-weight:700">-</small>
+          </div>
+          <span class="badge b-green">24/7</span>
+        </div>
+
+        <div class="g3">
+          <div class="card kpi"><span>إجمالي الطلبات</span><strong id="cp-stat-all">0</strong></div>
+          <div class="card kpi"><span>المكتملة</span><strong id="cp-stat-done" style="color:var(--success)">0</strong></div>
+          <div class="card kpi"><span>البلاغات</span><strong id="cp-stat-tkt" style="color:var(--orange)">0</strong></div>
+        </div>
+
+        <div class="menu-list">
+          <button type="button" class="menu-row" id="m-edit-profile">
+            <div class="menu-ico" style="background:rgba(22,166,161,.14);color:var(--teal)"><i class="fa-solid fa-user-pen"></i></div>
+            <div style="flex:1"><strong>تعديل البيانات الشخصية</strong><small>تحديث الاسم والعنوان في قاعدة البيانات</small></div>
+            <i class="fa-solid fa-chevron-left muted"></i>
+          </button>
+          <button type="button" class="menu-row" id="m-toggle-notif">
+            <div class="menu-ico" style="background:rgba(245,158,11,.14);color:var(--orange-h)"><i class="fa-solid fa-bell"></i></div>
+            <div style="flex:1"><strong>تفعيل إشعارات الخلفية (بردة الهاتف)</strong><small id="m-notif-sub">تنبيهات فورية عند تغيّر حالة الطلب</small></div>
+            <i class="fa-solid fa-chevron-left muted"></i>
+          </button>
+          <button type="button" class="menu-row" data-theme-btn>
+            <div class="menu-ico" style="background:rgba(16,30,53,.1);color:var(--navy)"><i class="fa-solid fa-moon"></i></div>
+            <div style="flex:1"><strong>الوضع الليلي / الفاتح</strong><small>تغيير مظهر التطبيق</small></div>
+            <i class="fa-solid fa-chevron-left muted"></i>
+          </button>
+          <button type="button" class="menu-row" id="m-support-247">
+            <div class="menu-ico" style="background:rgba(16,185,129,.14);color:var(--success)"><i class="fa-solid fa-headset"></i></div>
+            <div style="flex:1"><strong>الدعم الفني 24/7 <span class="badge b-green" style="margin-right:4px">متاح</span></strong><small>تقديم بلاغ ومتابعة تذاكر الدعم وردود الإدارة</small></div>
+            <i class="fa-solid fa-chevron-left muted"></i>
+          </button>
+          <button type="button" class="menu-row" id="m-about-app">
+            <div class="menu-ico" style="background:rgba(22,166,161,.14);color:var(--teal)"><i class="fa-solid fa-circle-info"></i></div>
+            <div style="flex:1"><strong>نبذة عن التطبيق</strong><small>منصة دبّتي – الغاز لباب بيتك في الناصرية</small></div>
+            <i class="fa-solid fa-chevron-left muted"></i>
+          </button>
+          <button type="button" class="menu-row" id="cp-logout" style="border-color:rgba(239,68,68,.35)">
+            <div class="menu-ico" style="background:rgba(239,68,68,.12);color:var(--danger)"><i class="fa-solid fa-right-from-bracket"></i></div>
+            <div style="flex:1"><strong style="color:var(--danger)">تسجيل الخروج</strong><small>الخروج من حسابك الحالي</small></div>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <nav class="bottom-nav" id="c-nav">
+      <button type="button" class="nav-btn active" data-t="home"><i class="fa-solid fa-house"></i>الرئيسية</button>
+      <button type="button" class="nav-btn" data-t="shop"><i class="fa-solid fa-store"></i>المتجر</button>
+      <button type="button" class="nav-btn" data-t="cart"><i class="fa-solid fa-cart-shopping"></i>السلة<span class="nav-badge hidden" id="c-cart-badge">0</span></button>
+      <button type="button" class="nav-btn" data-t="orders"><i class="fa-solid fa-receipt"></i>طلباتي<span class="nav-badge hidden" id="c-ord-badge">1</span></button>
+      <button type="button" class="nav-btn" data-t="profile"><i class="fa-solid fa-circle-user"></i>حسابي</button>
+    </nav>
+  </section>
+
+  <!-- Modal & Toasts -->
+  <div id="modal-bg" class="modal-bg hidden">
+    <div class="modal">
+      <div class="modal-h">
+        <strong id="modal-title">نافذة</strong>
+        <button type="button" class="icon-btn" id="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-b" id="modal-body"></div>
+    </div>
+  </div>
+  <div class="toasts" id="toasts"></div>
+
+  <script>
+    (function () {
+      const SUPA_URL = 'https://huggtkhxiitztzisijmb.supabase.co/rest/v1/';
+      const SUPA_KEY = 'sb_publishable_3Z5-8Sdq2FHTkJBpt0XP7A_MZZi5rUL';
+      const SESSION_KEY = 'dabbati_customer_session_v1';
+      const THEME_KEY = 'dabbati_customer_theme_v1';
+      const CART_KEY = 'dabbati_customer_cart_v1';
+      const NASIRIYAH = [31.0439, 46.2573];
+      const COVERAGE_RADIUS_M = 8000;
+      const STOTA_PLACEHOLDER = 'https://placehold.co/120x120/101E35/16A6A1?text=STOTA';
+      const PROD_PLACEHOLDER = 'https://placehold.co/320x240/F3F6FA/101E35?text=DABBATI';
+
+      /* Safe in-memory fallback preventing quota errors on restricted iOS webviews */
+      const memStore = new Map();
+      const safeStorage = {
+        getItem(k) {
+          try { const v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+          return memStore.has(k) ? memStore.get(k) : null;
+        },
+        setItem(k, v) {
+          const s = String(v);
+          memStore.set(k, s);
+          try { window.localStorage.setItem(k, s); } catch (e) {}
+        },
+        removeItem(k) {
+          memStore.delete(k);
+          try { window.localStorage.removeItem(k); } catch (e) {}
+        },
+      };
+
+      const state = {
+        theme: safeStorage.getItem(THEME_KEY) || 'light',
+        settings: {
+          cylinder_price: 7000,
+          coverage_lat: NASIRIYAH[0],
+          coverage_lng: NASIRIYAH[1],
+          coverage_radius_km: 8,
+          telegram_bot_token: '',
+          telegram_admin_chat_id: '',
+        },
+        user: null,
+        addons: [],
+        shopProducts: [],
+        shopCat: 'الكل',
+        liveDrivers: [],
+        orders: [],
+        tickets: [],
+        custPos: { lat: NASIRIYAH[0], lng: NASIRIYAH[1] },
+        custStep: 1,
+        qty: 1,
+        selectedAddons: [],
+        ordFilter: 'active',
+        cart: { gasQty: 0, gasAddonIds: [], items: [] },
+        prevOrderStatus: new Map(),
+        prevTicketReplies: new Map(),
+        pollTimer: null,
+        showZones: true,
+      };
+
+      try {
+        const sc = JSON.parse(safeStorage.getItem(CART_KEY) || 'null');
+        if (sc && Array.isArray(sc.items)) state.cart = sc;
+      } catch (e) {}
+      const saveCart = () => safeStorage.setItem(CART_KEY, JSON.stringify(state.cart));
+
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const fmt = (n) => `${Number(n || 0).toLocaleString('en-US')} د.ع`;
+      const stLabel = (s) => ({ pending: 'جاري البحث عن مندوب', accepted: 'تم قبول الطلب', on_the_way: 'في الطريق إليك', delivered: 'تم التسليم', cancelled: 'ملغى', rejected: 'مرفوض' }[s] || s);
+      const stBadge = (s) => s === 'delivered' ? 'b-green' : ['cancelled', 'rejected'].includes(s) ? 'b-red' : s === 'pending' ? 'b-orange' : 'b-teal';
+      const tktLabel = (s) => ({ open: 'جديد', in_progress: 'قيد المتابعة', resolved: 'تم الحل' }[s] || s);
+      const tktBadge = (s) => s === 'resolved' ? 'b-green' : s === 'in_progress' ? 'b-orange' : 'b-teal';
+
+      function haversineKm(a, b, c, d) {
+        const R = 6371, rad = (x) => x * Math.PI / 180;
+        const dLat = rad(c - a), dLng = rad(d - b);
+        const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dLng / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+      }
+
+      async function hashPass(text) {
+        try {
+          if (crypto && crypto.subtle) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          }
+        } catch (e) {}
+        return 'plain_' + btoa(unescape(encodeURIComponent(text)));
+      }
+
+      async function supaFetch(path, opts = {}) {
+        const headers = {
+          apikey: SUPA_KEY,
+          Authorization: `Bearer ${SUPA_KEY}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+          ...(opts.headers || {}),
+        };
+        const res = await fetch(SUPA_URL + path, { ...opts, headers });
+        const raw = await res.text();
+        let data = null;
+        try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = raw; }
+        if (!res.ok) {
+          throw new Error((data && data.message) ? `HTTP ${res.status}: ${data.message}` : `HTTP ${res.status}`);
+        }
+        return data;
+      }
+
+      async function sendTelegramAlert(text) {
+        const token = (state.settings.telegram_bot_token || '').trim();
+        const chatId = (state.settings.telegram_admin_chat_id || '').trim();
+        if (!token || !chatId) return;
+        try {
+          await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text }),
+          });
+        } catch (e) {}
+      }
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 660;
+          g.gain.value = 0.08;
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.2);
+        } catch (e) {}
+      }
+
+      function pushNotify(title, body) {
+        playChime();
+        const bn = document.getElementById('inapp-banner');
+        document.getElementById('inapp-banner-txt').textContent = `${title}: ${body}`;
+        bn.classList.remove('hidden');
+        setTimeout(() => bn.classList.add('hidden'), 4500);
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body });
+          }
+        } catch (e) {}
+      }
+
+      function toast(msg, type = '') {
+        const w = document.getElementById('toasts');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.innerHTML = `<i class="fa-solid ${type === 'ok' ? 'fa-circle-check' : type === 'err' ? 'fa-circle-exclamation' : 'fa-circle-info'}"></i><span>${esc(msg)}</span>`;
+        w.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function openModal(title, html) {
+        document.getElementById('modal-title').textContent = title;
+        const b = document.getElementById('modal-body');
+        b.innerHTML = html;
+        document.getElementById('modal-bg').classList.remove('hidden');
+        return b;
+      }
+      function closeModal() { document.getElementById('modal-bg').classList.add('hidden'); }
+      document.getElementById('modal-close').onclick = closeModal;
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        document.querySelectorAll('[data-theme-btn] i').forEach((i) => {
+          i.className = state.theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        });
+      }
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        safeStorage.setItem(THEME_KEY, state.theme);
+        applyTheme();
+      }
+      document.querySelectorAll('[data-theme-btn]').forEach((b) => b.onclick = toggleTheme);
+      applyTheme();
+
+      function showView(id) {
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        if (id === 'view-customer') { setTimeout(initCustMap, 120); renderAll(); }
+      }
+
+      /* ================= AUTH ================= */
+      let authMode = 'login';
+      document.querySelectorAll('#ca-seg button').forEach((b) => b.onclick = () => {
+        authMode = b.dataset.m;
+        document.querySelectorAll('#ca-seg button').forEach((x) => x.classList.toggle('active', x === b));
+        document.getElementById('ca-reg-name').classList.toggle('hidden', authMode !== 'register');
+        document.getElementById('ca-reg-extra').classList.toggle('hidden', authMode !== 'register');
+        document.getElementById('ca-submit').innerHTML = authMode === 'register'
+          ? '<i class="fa-solid fa-user-plus"></i> إنشاء حساب جديد'
+          : '<i class="fa-solid fa-right-to-bracket"></i> دخول الزبون';
+        document.getElementById('ca-err').classList.add('hidden');
+      });
+
+      document.getElementById('ca-form').onsubmit = async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('ca-err');
+        errEl.classList.add('hidden');
+        const phone = document.getElementById('ca-phone').value.trim();
+        const pass = document.getElementById('ca-pass').value;
+        try {
+          const pHash = await hashPass(pass);
+          if (authMode === 'register') {
+            const name = document.getElementById('ca-name').value.trim();
+            const pass2 = document.getElementById('ca-pass2').value;
+            const address = document.getElementById('ca-addr').value.trim();
+            if (name.length < 2) throw new Error('يرجى إدخال الاسم الكامل');
+            if (pass.length < 4) throw new Error('كلمة المرور يجب أن تكون 4 أحرف على الأقل');
+            if (pass !== pass2) throw new Error('كلمتا المرور غير متطابقتين');
+            const ex = await supaFetch(`customers?phone=eq.${encodeURIComponent(phone)}&select=id`);
+            if (Array.isArray(ex) && ex.length > 0) throw new Error('هذا الرقم مسجل مسبقاً كزبون.');
+            const res = await supaFetch('customers', {
+              method: 'POST',
+              body: JSON.stringify({ full_name: name, phone, password_hash: pHash, address }),
+            });
+            state.user = res[0];
+            safeStorage.setItem(SESSION_KEY, state.user.id);
+            toast('تم إنشاء حسابك بنجاح!', 'ok');
+          } else {
+            const rows = await supaFetch(`customers?phone=eq.${encodeURIComponent(phone)}&select=*`);
+            if (!Array.isArray(rows) || !rows.length) throw new Error('رقم الهاتف غير مسجل كزبون.');
+            if (rows[0].password_hash !== pHash) throw new Error('كلمة المرور غير صحيحة.');
+            state.user = rows[0];
+            safeStorage.setItem(SESSION_KEY, state.user.id);
+            toast('مرحباً بك في دبّتي', 'ok');
+          }
+          enterApp();
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+          toast(err.message, 'err');
+        }
+      };
+
+      function enterApp() {
+        document.getElementById('cust-top-name').textContent = state.user.full_name;
+        if (state.user.address) document.getElementById('c-address').value = state.user.address;
+        showView('view-customer');
+        syncLive();
+        if (state.pollTimer) clearInterval(state.pollTimer);
+        state.pollTimer = setInterval(syncLive, 10000);
+      }
+
+      document.getElementById('cp-logout').onclick = () => {
+        if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+        state.user = null;
+        state.orders = [];
+        state.tickets = [];
+        safeStorage.removeItem(SESSION_KEY);
+        showView('view-auth');
+      };
+
+      /* ================= LIVE SYNC ================= */
+      async function loadStatic() {
+        try {
+          const s = await supaFetch('app_settings?id=eq.1');
+          if (s && s[0]) state.settings = { ...state.settings, ...s[0] };
+        } catch (e) {}
+        try {
+          const a = await supaFetch('addons?active=eq.true&order=created_at.asc');
+          if (Array.isArray(a)) state.addons = a;
+        } catch (e) {}
+      }
+
+      async function syncLive() {
+        if (!state.user) return;
+        try {
+          const [ords, drvs, tkts, prods] = await Promise.all([
+            supaFetch(`orders?customer_id=eq.${state.user.id}&order=created_at.desc`),
+            supaFetch('drivers?approval_status=eq.approved&is_online=eq.true&select=*'),
+            supaFetch(`support_tickets?sender_role=eq.customer&sender_id=eq.${state.user.id}&order=created_at.desc`).catch(() => []),
+            supaFetch('shop_products?active=eq.true&order=created_at.desc').catch(() => []),
+          ]);
+          const newOrders = ords || [];
+          newOrders.forEach((o) => {
+            const prev = state.prevOrderStatus.get(o.id);
+            if (prev && prev !== o.status) {
+              pushNotify('تحديث الطلب', `الطلب #${o.order_code || o.id.slice(0, 6)}: ${stLabel(o.status)}`);
+              if (o.status === 'delivered' && !o.rating) openRatingModal(o);
+            }
+            state.prevOrderStatus.set(o.id, o.status);
+          });
+          state.orders = newOrders;
+
+          const newTkts = tkts || [];
+          newTkts.forEach((t) => {
+            const prevR = state.prevTicketReplies.get(t.id);
+            if (prevR !== undefined && prevR !== (t.admin_reply || '') && t.admin_reply) {
+              pushNotify('رد الدعم الفني', t.admin_reply);
+            }
+            state.prevTicketReplies.set(t.id, t.admin_reply || '');
+          });
+          state.tickets = newTkts;
+
+          if (Array.isArray(prods)) state.shopProducts = prods;
+          const now = Date.now();
+          state.liveDrivers = (drvs || []).filter((d) =>
+            (d.stock_qty === undefined || d.stock_qty === null || Number(d.stock_qty) > 0) &&
+            (!d.last_seen_at || (now - new Date(d.last_seen_at).getTime()) < 90000)
+          );
+          renderAll();
+        } catch (e) {}
+      }
+
+      /* ================= MAP & STOTA ICONS ================= */
+      let map = null, userPin = null, zoneCircle = null, routeLayer = null;
+      const stotaMarkers = new Map();
+
+      function pinIcon(color, ico) {
+        return L.divIcon({
+          className: '',
+          html: `<div style="width:32px;height:32px;border-radius:50% 50% 50% 0;background:${color};transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3)"><i class="fa-solid ${ico}" style="transform:rotate(45deg);color:#fff;font-size:12px"></i></div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 32],
+        });
+      }
+
+      function stotaIcon(heading = 0) {
+        return L.divIcon({
+          className: 'stota-smooth',
+          html: `<div class="stota-marker" style="transform:rotate(${Number(heading) || 0}deg)">
+            <svg viewBox="0 0 44 64" width="32" height="46">
+              <rect x="13" y="2" width="18" height="16" rx="7" fill="#101E35"/>
+              <rect x="16" y="5" width="12" height="7" rx="3" fill="#5EEAD4"/>
+              <rect x="5" y="19" width="34" height="39" rx="6" fill="#F59E0B" stroke="#101E35" stroke-width="2.2"/>
+              <rect x="9" y="23" width="26" height="31" rx="4" fill="#172A49"/>
+              <circle cx="22" cy="34" r="7.5" fill="#16A6A1" stroke="#fff" stroke-width="1.5"/>
+              <circle cx="22" cy="48" r="5" fill="#EF4444" opacity=".9"/>
+              <rect x="2" y="42" width="4" height="11" rx="2" fill="#0F172A"/>
+              <rect x="38" y="42" width="4" height="11" rx="2" fill="#0F172A"/>
+            </svg></div>`,
+          iconSize: [32, 46],
+          iconAnchor: [16, 23],
+        });
+      }
+
+      function initCustMap() {
+        if (map) { map.invalidateSize(); return; }
+        map = L.map('cust-map').setView([state.custPos.lat, state.custPos.lng], 14);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+        const cLat = Number(state.settings.coverage_lat || NASIRIYAH[0]);
+        const cLng = Number(state.settings.coverage_lng || NASIRIYAH[1]);
+        const radM = Number(state.settings.coverage_radius_km || 8) * 1000 || COVERAGE_RADIUS_M;
+        zoneCircle = L.circle([cLat, cLng], { radius: radM, color: '#16A6A1', fillOpacity: 0.08, weight: 2, dashArray: '5 5' }).addTo(map);
+        userPin = L.marker([state.custPos.lat, state.custPos.lng], { draggable: true, icon: pinIcon('#16A6A1', 'fa-house') }).addTo(map);
+        const onMove = (lat, lng) => { state.custPos = { lat, lng }; updateZoneBar(); };
+        userPin.on('dragend', () => { const p = userPin.getLatLng(); onMove(p.lat, p.lng); });
+        map.on('click', (e) => { userPin.setLatLng(e.latlng); onMove(e.latlng.lat, e.latlng.lng); });
+        updateZoneBar();
+        updateStotaMarkers();
+      }
+
+      function updateZoneBar() {
+        const cLat = Number(state.settings.coverage_lat || NASIRIYAH[0]);
+        const cLng = Number(state.settings.coverage_lng || NASIRIYAH[1]);
+        const maxKm = Number(state.settings.coverage_radius_km || 8);
+        const d = haversineKm(state.custPos.lat, state.custPos.lng, cLat, cLng);
+        const bar = document.getElementById('cust-zone-bar');
+        if (d <= maxKm) {
+          bar.className = 'zone-bar';
+          bar.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>داخل منطقة التغطية: الناصرية (${state.liveDrivers.length} ستوتة متاحة)</span>`;
+        } else {
+          bar.className = 'zone-bar warn';
+          bar.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>أنت خارج نطاق التغطية الأساسي (${d.toFixed(1)} كم)</span>`;
+        }
+      }
+
+      function updateStotaMarkers() {
+        if (!map) return;
+        const activeIds = new Set();
+        state.liveDrivers.forEach((d) => {
+          activeIds.add(d.id);
+          const lat = Number(d.current_lat || d.lat || NASIRIYAH[0]);
+          const lng = Number(d.current_lng || d.lng || NASIRIYAH[1]);
+          if (stotaMarkers.has(d.id)) {
+            const m = stotaMarkers.get(d.id);
+            m.setLatLng([lat, lng]);
+            m.setIcon(stotaIcon(d.heading || 0));
+          } else {
+            stotaMarkers.set(d.id, L.marker([lat, lng], { icon: stotaIcon(d.heading || 0) }).bindTooltip(`${esc(d.full_name)} (${d.stock_qty ?? '—'} دبة)`).addTo(map));
+          }
+        });
+        for (const [id, m] of stotaMarkers.entries()) {
+          if (!activeIds.has(id)) { map.removeLayer(m); stotaMarkers.delete(id); }
+        }
+      }
+
+      async function drawActiveRoute(drv, ord) {
+        if (!map) return;
+        try {
+          const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${Number(drv.current_lng || drv.lng)},${Number(drv.current_lat || drv.lat)};${ord.lng},${ord.lat}?overview=full&geometries=geojson`);
+          const j = await r.json();
+          const rt = j.routes?.[0];
+          if (rt) {
+            if (routeLayer) map.removeLayer(routeLayer);
+            routeLayer = L.polyline(rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]), { color: '#16A6A1', weight: 5 }).addTo(map);
+          }
+        } catch (e) {}
+      }
+
+      document.getElementById('btn-cust-gps').onclick = () => {
+        if (!navigator.geolocation) return toast('المتصفح لا يدعم GPS', 'err');
+        navigator.geolocation.getCurrentPosition((p) => {
+          state.custPos = { lat: p.coords.latitude, lng: p.coords.longitude };
+          map?.setView([p.coords.latitude, p.coords.longitude], 16);
+          userPin?.setLatLng([p.coords.latitude, p.coords.longitude]);
+          updateZoneBar();
+          toast('تم تحديد موقعك عبر GPS', 'ok');
+        }, () => toast('يرجى السماح بصلاحية الموقع', 'warn'));
+      };
+      document.getElementById('btn-toggle-zones').onclick = () => {
+        state.showZones = !state.showZones;
+        if (map && zoneCircle) {
+          if (state.showZones) zoneCircle.addTo(map);
+          else map.removeLayer(zoneCircle);
+        }
+      };
+
+      /* ================= HOME 3-STEP FLOW ================= */
+      const getActiveOrder = () => state.orders.find((o) => ['pending', 'accepted', 'on_the_way'].includes(o.status));
+
+      function renderHome() {
+        const cnt = state.liveDrivers.length;
+        const unit = Number(state.settings.cylinder_price || 7000);
+        document.getElementById('cust-drv-txt').textContent = `${cnt} ستوتة`;
+        document.getElementById('cust-drv-dot').classList.toggle('off', cnt === 0);
+        document.getElementById('c-s1-stotas').textContent = `${cnt} ستوتة`;
+        document.getElementById('c-s1-price').textContent = fmt(unit);
+
+        const active = getActiveOrder();
+        document.getElementById('c-ord-badge').classList.toggle('hidden', !active);
+        const s1 = document.getElementById('c-step-1'), s2 = document.getElementById('c-step-2'), s3 = document.getElementById('c-step-3');
+
+        if (active) {
+          state.custStep = 3;
+          s1.classList.add('hidden');
+          s2.classList.add('hidden');
+          s3.classList.remove('hidden');
+          const idx = active.status === 'pending' ? 0 : active.status === 'accepted' ? 1 : active.status === 'on_the_way' ? 2 : 3;
+          const drvObj = state.liveDrivers.find((d) => d.id === active.driver_id);
+          s3.innerHTML = active.status === 'pending'
+            ? `<div class="radar-box">
+                <div class="radar-ring"><i class="fa-solid fa-fire-flame-simple"></i></div>
+                <strong>جاري البحث عن أقرب ستوتة...</strong>
+                <div class="muted">#${esc(active.order_code || active.id.slice(0, 6))} • ${fmt(active.total_price)}</div>
+                <div style="display:flex;gap:8px;margin-top:6px">
+                  <button type="button" class="btn btn-danger btn-sm" id="s3-cancel">إلغاء الطلب</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="s3-sup">بلاغ / دعم</button>
+                </div>
+              </div>`
+            : `<div style="display:flex;flex-direction:column;gap:10px">
+                <div class="order-top"><strong>طلب #${esc(active.order_code || active.id.slice(0, 6))}</strong><span class="badge ${stBadge(active.status)}">${stLabel(active.status)}</span></div>
+                <div class="timeline">${['أُرسل', 'قُبل', 'في الطريق', 'تم التسليم'].map((lb, i) => `<div class="tl-step ${i <= idx ? 'done' : ''}"><div class="tl-dot"><i class="fa-solid ${i <= idx ? 'fa-check' : 'fa-circle'}"></i></div><span>${lb}</span></div>`).join('')}</div>
+                <div style="display:flex;gap:10px;align-items:center;background:var(--surface-2);padding:10px;border-radius:14px">
+                  <img class="stota-thumb" src="${esc(drvObj?.stota_photo_url || STOTA_PLACEHOLDER)}" alt="الستوتة" onerror="this.src='${STOTA_PLACEHOLDER}'" />
+                  <div class="order-meta">
+                    <span>المندوب: <strong>${esc(active.driver_name || '-')}</strong></span>
+                    <span>الإجمالي: <strong>${fmt(active.total_price)}</strong></span>
+                  </div>
+                </div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap">
+                  ${active.driver_phone ? `<a class="btn btn-success btn-sm" href="tel:${esc(active.driver_phone)}"><i class="fa-solid fa-phone"></i> اتصال</a>` : ''}
+                  <button type="button" class="btn btn-ghost btn-sm" id="s3-sup"><i class="fa-solid fa-headset"></i> بلاغ / دعم</button>
+                  <button type="button" class="btn btn-danger btn-sm" id="s3-cancel">إلغاء</button>
+                </div>
+              </div>`;
+          s3.querySelector('#s3-cancel').onclick = () => openCancelModal(active);
+          s3.querySelector('#s3-sup').onclick = () => openSupportModal(active);
+          if (drvObj && map) drawActiveRoute(drvObj, active);
+        } else {
+          if (routeLayer && map) { map.removeLayer(routeLayer); routeLayer = null; }
+          if (state.custStep === 3) state.custStep = 1;
+          s3.classList.add('hidden');
+          s1.classList.toggle('hidden', state.custStep !== 1);
+          s2.classList.toggle('hidden', state.custStep !== 2);
+          renderPricing();
+        }
+        updateZoneBar();
+        updateStotaMarkers();
+      }
+
+      function renderPricing() {
+        const unit = Number(state.settings.cylinder_price || 7000);
+        const sub = unit * state.qty;
+        const addTot = state.selectedAddons.reduce((s, id) => s + Number(state.addons.find((a) => a.id === id)?.price || 0), 0);
+        document.getElementById('c-qty').textContent = state.qty;
+        document.getElementById('c-sub').textContent = fmt(sub);
+        document.getElementById('c-add-tot').textContent = fmt(addTot);
+        document.getElementById('c-tot').textContent = fmt(sub + addTot);
+        document.getElementById('c-addons-wrap').classList.toggle('hidden', state.addons.length === 0);
+        document.getElementById('c-addons-list').innerHTML = state.addons.map((a) => `<button type="button" class="addon-chip ${state.selectedAddons.includes(a.id) ? 'on' : ''}" data-aid="${esc(a.id)}">${esc(a.name)} (+${Number(a.price).toLocaleString('en-US')})</button>`).join('');
+        document.querySelectorAll('[data-aid]').forEach((btn) => btn.onclick = () => {
+          const id = btn.dataset.aid, i = state.selectedAddons.indexOf(id);
+          if (i === -1) state.selectedAddons.push(id); else state.selectedAddons.splice(i, 1);
+          renderPricing();
+        });
+      }
+
+      document.getElementById('c-start-order').onclick = () => { state.custStep = 2; renderHome(); };
+      document.getElementById('c-back-s1').onclick = () => { state.custStep = 1; renderHome(); };
+      document.getElementById('c-go-shop-cta').onclick = () => switchTab('shop');
+      document.getElementById('c-minus').onclick = () => { if (state.qty > 1) { state.qty--; renderPricing(); } };
+      document.getElementById('c-plus').onclick = () => { if (state.qty < 20) { state.qty++; renderPricing(); } };
+      document.getElementById('c-add-gas-cart').onclick = () => {
+        state.cart.gasQty += state.qty;
+        state.cart.gasAddonIds = Array.from(new Set([...(state.cart.gasAddonIds || []), ...state.selectedAddons]));
+        saveCart();
+        renderCart();
+        toast(`تمت إضافة ${state.qty} أسطوانة إلى السلة`, 'ok');
+      };
+      document.getElementById('c-send-order').onclick = async () => {
+        if (getActiveOrder()) return toast('لديك طلب نشط حالياً. أكمله أو ألغِه أولاً.', 'warn');
+        const unit = Number(state.settings.cylinder_price || 7000);
+        const chosen = state.addons
+          .filter((a) => state.selectedAddons.includes(a.id))
+          .map((a) => ({ id: a.id, name: a.name, price: Number(a.price || 0) }));
+        const addTot = chosen.reduce((s, a) => s + a.price, 0);
+        const total = unit * state.qty + addTot;
+        const areaBase = document.getElementById('c-address').value.trim() || state.user.address || 'مركز الناصرية';
+        const landmark = document.getElementById('c-landmark').value.trim();
+        const area = landmark ? `${areaBase} - قرب ${landmark}` : areaBase;
+        const userNote = document.getElementById('c-note').value.trim();
+        const finalNote = [landmark ? `نقطة دالة: ${landmark}` : '', userNote].filter(Boolean).join(' | ');
+        try {
+          await supaFetch('orders', {
+            method: 'POST',
+            body: JSON.stringify({
+              customer_id: state.user.id,
+              customer_name: state.user.full_name,
+              customer_phone: state.user.phone,
+              qty: state.qty,
+              unit_price: unit,
+              addons_json: chosen,
+              addons_total: addTot,
+              total_price: total,
+              note: finalNote,
+              lat: state.custPos.lat,
+              lng: state.custPos.lng,
+              area_name: area,
+              status: 'pending',
+            }),
+          });
+          sendTelegramAlert(`طلب غاز جديد:\nالزبون: ${state.user.full_name}\nالكمية: ${state.qty}\nالإجمالي: ${fmt(total)}\nالعنوان: ${area}`);
+          state.selectedAddons = [];
+          document.getElementById('c-landmark').value = '';
+          document.getElementById('c-note').value = '';
+          toast('تم إرسال طلبك بنجاح!', 'ok');
+          await syncLive();
+        } catch (e) { toast(e.message, 'err'); }
+      };
+
+      /* ================= SHOP ================= */
+      function renderShop() {
+        const cats = ['الكل', ...new Set(state.shopProducts.map((p) => p.category).filter(Boolean))];
+        const catsEl = document.getElementById('shop-cats');
+        catsEl.innerHTML = cats.map((c) => `<button type="button" class="chip ${c === state.shopCat ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+        catsEl.querySelectorAll('.chip').forEach((ch) => ch.onclick = () => { state.shopCat = ch.dataset.cat; renderShop(); });
+
+        const list = state.shopProducts.filter((p) => state.shopCat === 'الكل' || p.category === state.shopCat);
+        const grid = document.getElementById('shop-grid');
+        if (!list.length) {
+          grid.innerHTML = `<div class="card pad muted" style="grid-column:1/-1;text-align:center;padding:28px">لا توجد منتجات متوفرة في هذا القسم حالياً.</div>`;
+          return;
+        }
+        grid.innerHTML = list.map((p) => {
+          const out = Number(p.stock_qty || 0) <= 0;
+          return `<div class="card prod-card">
+            <div class="prod-img-wrap">
+              <img src="${esc(p.image_url || PROD_PLACEHOLDER)}" alt="${esc(p.name)}" onerror="this.src='${PROD_PLACEHOLDER}'" />
+              <div class="prod-badge-pos">${out ? `<span class="badge b-red-solid">نفدت الكمية</span>` : `<span class="badge b-green">متوفر: ${p.stock_qty}</span>`}</div>
+            </div>
+            <div class="prod-body">
+              <div class="prod-title">${esc(p.name)}</div>
+              <div class="prod-desc">${esc(p.description || p.category || '')}</div>
+              <div class="prod-price">${fmt(p.price)}</div>
+              <button type="button" class="btn ${out ? 'btn-ghost' : 'btn-teal'} btn-sm btn-block" data-add-p="${esc(p.id)}" ${out ? 'disabled' : ''}>
+                <i class="fa-solid ${out ? 'fa-ban' : 'fa-cart-plus'}"></i> ${out ? 'نفدت الكمية' : 'أضف للسلة'}
+              </button>
+            </div>
+          </div>`;
+        }).join('');
+
+        grid.querySelectorAll('[data-add-p]').forEach((b) => b.onclick = () => {
+          const p = state.shopProducts.find((x) => x.id === b.dataset.addP);
+          if (!p || Number(p.stock_qty) <= 0) return;
+          const ex = state.cart.items.find((i) => i.id === p.id);
+          if (ex) {
+            if (ex.qty >= Number(p.stock_qty)) return toast(`المتوفر فقط ${p.stock_qty}`, 'warn');
+            ex.qty++;
+          } else {
+            state.cart.items.push({ id: p.id, name: p.name, price: Number(p.price), qty: 1, max: Number(p.stock_qty), image_url: p.image_url || PROD_PLACEHOLDER });
+          }
+          saveCart();
+          renderCart();
+          toast(`تمت إضافة "${p.name}" إلى السلة`, 'ok');
+        });
+      }
+      document.getElementById('shop-refresh').onclick = syncLive;
+
+      /* ================= CART ================= */
+      const cartTotalQty = () => Number(state.cart.gasQty || 0) + state.cart.items.reduce((s, i) => s + Number(i.qty || 0), 0);
+      function renderCart() {
+        const cnt = cartTotalQty();
+        const badge = document.getElementById('c-cart-badge');
+        badge.textContent = cnt;
+        badge.classList.toggle('hidden', cnt === 0);
+        const box = document.getElementById('c-cart-box');
+        if (!cnt) {
+          box.innerHTML = `<div class="card pad muted" style="text-align:center;padding:34px"><i class="fa-solid fa-cart-shopping" style="font-size:2rem;margin-bottom:8px;display:block"></i>السلة فارغة حالياً.</div>`;
+          return;
+        }
+        const unit = Number(state.settings.cylinder_price || 7000);
+        const gasQty = Number(state.cart.gasQty || 0);
+        const chosenGasAddons = gasQty > 0
+          ? state.addons
+              .filter((a) => (state.cart.gasAddonIds || []).includes(a.id))
+              .map((a) => ({ id: a.id, name: a.name, price: Number(a.price || 0) }))
+          : [];
+        const gasAddonsTot = chosenGasAddons.reduce((s, a) => s + a.price, 0);
+        const gasTot = gasQty * unit;
+        const shopTot = state.cart.items.reduce((s, i) => s + i.price * i.qty, 0);
+        const grand = gasTot + gasAddonsTot + shopTot;
+        box.innerHTML = `
+          ${gasQty > 0 ? `<div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div>
+              <strong>أسطوانة غاز منزلي</strong>
+              <div class="muted">${fmt(unit)} × ${gasQty} = <strong>${fmt(gasTot)}</strong></div>
+              ${chosenGasAddons.length ? `<div class="muted" style="font-size:.75rem;margin-top:3px">إضافات: ${chosenGasAddons.map((a) => `${esc(a.name)} (+${Number(a.price).toLocaleString('en-US')})`).join('، ')}</div>` : ''}
+            </div>
+            <div class="stepper"><button type="button" class="step-btn" id="cg-m">-</button><strong>${gasQty}</strong><button type="button" class="step-btn" id="cg-p">+</button></div>
+          </div>` : ''}
+          ${state.cart.items.map((it) => `<div class="card pad" style="display:flex;gap:10px;align-items:center">
+            <img src="${esc(it.image_url || PROD_PLACEHOLDER)}" style="width:52px;height:52px;border-radius:12px;object-fit:cover" onerror="this.src='${PROD_PLACEHOLDER}'" />
+            <div style="flex:1;min-width:0"><strong>${esc(it.name)}</strong><div class="muted">${fmt(it.price)}</div></div>
+            <div class="stepper"><button type="button" class="step-btn" data-cm="${esc(it.id)}">-</button><strong>${it.qty}</strong><button type="button" class="step-btn" data-cp="${esc(it.id)}">+</button></div>
+          </div>`).join('')}
+          <div class="card pad">
+            <div class="sum-list" style="border-top:none;padding-top:0">
+              <div class="sum-row"><span>الغاز</span><strong>${fmt(gasTot)}</strong></div>
+              ${gasAddonsTot > 0 ? `<div class="sum-row"><span>إضافات الغاز</span><strong>${fmt(gasAddonsTot)}</strong></div>` : ''}
+              <div class="sum-row"><span>منتجات المتجر</span><strong>${fmt(shopTot)}</strong></div>
+              <div class="sum-row total"><span>الإجمالي النهائي</span><strong>${fmt(grand)}</strong></div>
+            </div>
+            <div class="g2" style="margin-top:12px">
+              <button type="button" class="btn btn-primary" id="cart-go"><i class="fa-solid fa-paper-plane"></i> إتمام الطلب</button>
+              <button type="button" class="btn btn-ghost" id="cart-clr">تفريغ السلة</button>
+            </div>
+          </div>`;
+        const gm = box.querySelector('#cg-m'), gp = box.querySelector('#cg-p');
+        if (gm) gm.onclick = () => {
+          state.cart.gasQty = Math.max(0, state.cart.gasQty - 1);
+          if (state.cart.gasQty === 0) state.cart.gasAddonIds = [];
+          saveCart(); renderCart();
+        };
+        if (gp) gp.onclick = () => { state.cart.gasQty++; saveCart(); renderCart(); };
+        box.querySelectorAll('[data-cm]').forEach((b) => b.onclick = () => {
+          const i = state.cart.items.findIndex((x) => x.id === b.dataset.cm);
+          if (i !== -1) { state.cart.items[i].qty--; if (state.cart.items[i].qty <= 0) state.cart.items.splice(i, 1); saveCart(); renderCart(); }
+        });
+        box.querySelectorAll('[data-cp]').forEach((b) => b.onclick = () => {
+          const it = state.cart.items.find((x) => x.id === b.dataset.cp);
+          const p = state.shopProducts.find((x) => x.id === b.dataset.cp);
+          const max = p ? Number(p.stock_qty) : (it?.max || 10);
+          if (it && it.qty < max) { it.qty++; saveCart(); renderCart(); } else toast(`المتوفر فقط ${max}`, 'warn');
+        });
+        box.querySelector('#cart-clr').onclick = () => { state.cart = { gasQty: 0, gasAddonIds: [], items: [] }; saveCart(); renderCart(); };
+        box.querySelector('#cart-go').onclick = () => {
+          if (getActiveOrder()) return toast('لديك طلب نشط حالياً.', 'warn');
+          const defaultLandmark = document.getElementById('c-landmark').value.trim();
+          const defaultAddr = document.getElementById('c-address').value.trim() || state.user.address || 'مركز الناصرية';
+          const m = openModal('تأكيد الطلب', `
+            <div class="field"><label>العنوان / الحي</label><input id="ck-addr" value="${esc(defaultAddr)}" /></div>
+            <div class="field"><label>أقرب نقطة دالة</label><input id="ck-landmark" value="${esc(defaultLandmark)}" placeholder="قرب ساحة الحبوبي..." /></div>
+            <div class="field"><label>ملاحظة إضافية</label><textarea id="ck-note" rows="2" placeholder="رقم الدار أو توجيهات..."></textarea></div>
+            <div class="order-meta"><strong>الإجمالي النهائي: ${fmt(grand)}</strong></div>
+            <button type="button" class="btn btn-primary btn-block" id="ck-ok">تأكيد وإرسال الطلب</button>
+          `);
+          m.querySelector('#ck-ok').onclick = async () => {
+            const addrBase = m.querySelector('#ck-addr').value.trim() || 'مركز الناصرية';
+            const landmark = m.querySelector('#ck-landmark').value.trim();
+            const addr = landmark ? `${addrBase} - قرب ${landmark}` : addrBase;
+            const noteExtra = m.querySelector('#ck-note').value.trim();
+            const shopNote = state.cart.items.map((x) => `${x.name} (×${x.qty})`).join('، ');
+            const shopAddons = state.cart.items.map((x) => ({ id: x.id, name: `${x.name} ×${x.qty}`, price: x.price * x.qty }));
+            const allAddons = [...chosenGasAddons, ...shopAddons];
+            try {
+              await supaFetch('orders', {
+                method: 'POST',
+                body: JSON.stringify({
+                  customer_id: state.user.id,
+                  customer_name: state.user.full_name,
+                  customer_phone: state.user.phone,
+                  qty: gasQty,
+                  unit_price: gasQty > 0 ? unit : 0,
+                  addons_json: allAddons,
+                  addons_total: gasAddonsTot + shopTot,
+                  total_price: grand,
+                  note: [gasQty === 0 ? 'طلب متجر فقط' : '', shopNote, landmark ? `نقطة دالة: ${landmark}` : '', noteExtra].filter(Boolean).join(' | '),
+                  lat: state.custPos.lat,
+                  lng: state.custPos.lng,
+                  area_name: addr,
+                  status: 'pending',
+                }),
+              });
+              for (const it of state.cart.items) {
+                const p = state.shopProducts.find((x) => x.id === it.id);
+                if (p) {
+                  await supaFetch(`shop_products?id=eq.${p.id}`, { method: 'PATCH', body: JSON.stringify({ stock_qty: Math.max(0, Number(p.stock_qty || 0) - it.qty) }) }).catch(() => {});
+                }
+              }
+              sendTelegramAlert(`طلب جديد (السلة):\nالزبون: ${state.user.full_name}\nأسطوانات: ${gasQty}\nالإجمالي: ${fmt(grand)}\nالعنوان: ${addr}`);
+              state.cart = { gasQty: 0, gasAddonIds: [], items: [] };
+              saveCart();
+              closeModal();
+              toast('تم إرسال الطلب بنجاح!', 'ok');
+              await syncLive();
+              switchTab('orders');
+            } catch (e) { toast(e.message, 'err'); }
+          };
+        };
+      }
+
+      /* ================= ORDERS, RATING & CANCEL ================= */
+      function openCancelModal(ord) {
+        const m = openModal('سبب إلغاء الطلب', `
+          <select id="cr-sel"><option>تأخر المندوب</option><option>تغيّر الموعد</option><option>خطأ في الكمية أو العنوان</option></select>
+          <button type="button" class="btn btn-danger btn-block" id="cr-ok">تأكيد الإلغاء</button>
+        `);
+        m.querySelector('#cr-ok').onclick = async () => {
+          try {
+            await supaFetch(`orders?id=eq.${ord.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'cancelled', cancel_reason: m.querySelector('#cr-sel').value }) });
+            closeModal(); toast('تم إلغاء الطلب', 'warn'); syncLive();
+          } catch (e) { toast(e.message, 'err'); }
+        };
+      }
+
+      function openRatingModal(ord) {
+        let stars = 5;
+        const m = openModal('تقييم الخدمة', `
+          <div class="stars" id="sp">${[1, 2, 3, 4, 5].map((n) => `<i class="fa-solid fa-star on" data-s="${n}"></i>`).join('')}</div>
+          <textarea id="r-note" rows="2" placeholder="اكتب ملاحظتك عن المندوب والخدمة..."></textarea>
+          <button type="button" class="btn btn-teal btn-block" id="r-ok">إرسال التقييم</button>
+        `);
+        m.querySelectorAll('#sp i').forEach((s) => s.onclick = () => {
+          stars = Number(s.dataset.s);
+          m.querySelectorAll('#sp i').forEach((x) => x.classList.toggle('on', Number(x.dataset.s) <= stars));
+        });
+        m.querySelector('#r-ok').onclick = async () => {
+          try {
+            await supaFetch(`orders?id=eq.${ord.id}`, { method: 'PATCH', body: JSON.stringify({ rating: stars, rating_note: m.querySelector('#r-note').value.trim() }) });
+            closeModal(); toast(`شكراً! تم تسجيل تقييم ${stars} نجوم`, 'ok'); syncLive();
+          } catch (e) { toast(e.message, 'err'); }
+        };
+      }
+
+      function renderOrders() {
+        const box = document.getElementById('c-orders-list');
+        const list = state.orders.filter((o) =>
+          state.ordFilter === 'active' ? ['pending', 'accepted', 'on_the_way'].includes(o.status)
+            : state.ordFilter === 'completed' ? o.status === 'delivered'
+              : ['cancelled', 'rejected'].includes(o.status)
+        );
+        if (!list.length) {
+          box.innerHTML = `<div class="card pad muted" style="text-align:center;padding:24px">لا توجد طلبات في هذا القسم حالياً.</div>`;
+          return;
+        }
+        box.innerHTML = list.map((o) => `<div class="card order-card">
+          <div class="order-top"><strong>طلب #${esc(o.order_code || o.id.slice(0, 6))}</strong><span class="badge ${stBadge(o.status)}">${stLabel(o.status)}</span></div>
+          <div class="order-meta">
+            <span>الكمية: ${o.qty} • الإجمالي: <strong>${fmt(o.total_price)}</strong></span>
+            <span>العنوان: ${esc(o.area_name || 'الناصرية')}</span>
+            ${o.note ? `<span>ملاحظة: ${esc(o.note)}</span>` : ''}
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            ${['pending', 'accepted', 'on_the_way'].includes(o.status) ? `<button type="button" class="btn btn-danger btn-sm" data-cancel="${esc(o.id)}">إلغاء</button>` : ''}
+            ${o.status === 'delivered' && !o.rating ? `<button type="button" class="btn btn-orange btn-sm" data-rate="${esc(o.id)}"><i class="fa-solid fa-star"></i> تقييم</button>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" data-sup="${esc(o.id)}"><i class="fa-solid fa-headset"></i> بلاغ / دعم</button>
+          </div>
+        </div>`).join('');
+        box.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => openCancelModal(state.orders.find((x) => x.id === b.dataset.cancel)));
+        box.querySelectorAll('[data-rate]').forEach((b) => b.onclick = () => openRatingModal(state.orders.find((x) => x.id === b.dataset.rate)));
+        box.querySelectorAll('[data-sup]').forEach((b) => b.onclick = () => openSupportModal(state.orders.find((x) => x.id === b.dataset.sup)));
+      }
+      document.querySelectorAll('#c-ord-seg button').forEach((b) => b.onclick = () => {
+        document.querySelectorAll('#c-ord-seg button').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        state.ordFilter = b.dataset.f;
+        renderOrders();
+      });
+
+      /* ================= PROFILE & 24/7 SUPPORT ================= */
+      function renderProfile() {
+        if (!state.user) return;
+        document.getElementById('cp-name').textContent = state.user.full_name;
+        document.getElementById('cp-phone').textContent = state.user.phone;
+        document.getElementById('cp-addr').textContent = state.user.address || 'الناصرية';
+        document.getElementById('cp-stat-all').textContent = state.orders.length;
+        document.getElementById('cp-stat-done').textContent = state.orders.filter((o) => o.status === 'delivered').length;
+        document.getElementById('cp-stat-tkt').textContent = state.tickets.filter((t) => t.status !== 'resolved').length;
+        const perm = ('Notification' in window) ? Notification.permission : 'denied';
+        document.getElementById('m-notif-sub').textContent = perm === 'granted' ? 'الإشعارات مفعّلة بنجاح' : 'اضغط لتفعيل تنبيهات حالة الطلب';
+      }
+
+      document.getElementById('m-edit-profile').onclick = () => {
+        const m = openModal('تعديل البيانات الشخصية', `
+          <div class="field"><label>الاسم الكامل</label><input id="ep-name" value="${esc(state.user.full_name)}" /></div>
+          <div class="field"><label>رقم الهاتف (ثابت)</label><input dir="ltr" value="${esc(state.user.phone)}" disabled /></div>
+          <div class="field"><label>العنوان في الناصرية</label><input id="ep-addr" value="${esc(state.user.address || '')}" /></div>
+          <button type="button" class="btn btn-teal btn-block" id="ep-save">حفظ التعديلات</button>
+        `);
+        m.querySelector('#ep-save').onclick = async () => {
+          const full_name = m.querySelector('#ep-name').value.trim();
+          const address = m.querySelector('#ep-addr').value.trim();
+          if (full_name.length < 2) return toast('الاسم غير صالح', 'warn');
+          try {
+            await supaFetch(`customers?id=eq.${state.user.id}`, { method: 'PATCH', body: JSON.stringify({ full_name, address }) });
+            state.user.full_name = full_name;
+            state.user.address = address;
+            document.getElementById('cust-top-name').textContent = full_name;
+            closeModal(); renderProfile(); toast('تم حفظ التعديلات', 'ok');
+          } catch (e) { toast(e.message, 'err'); }
+        };
+      };
+
+      const reqNotif = async () => {
+        if ('Notification' in window) {
+          const p = await Notification.requestPermission();
+          toast(p === 'granted' ? 'تم تفعيل الإشعارات' : 'تم رفض صلاحية الإشعارات', p === 'granted' ? 'ok' : 'warn');
+          renderProfile();
+        } else toast('المتصفح لا يدعم الإشعارات', 'warn');
+      };
+      document.getElementById('cust-notif-btn').onclick = reqNotif;
+      document.getElementById('m-toggle-notif').onclick = reqNotif;
+
+      function openSupportModal(order = null) {
+        const listHtml = state.tickets.length ? state.tickets.map((t) => `<div class="card pad" style="background:var(--surface-2);box-shadow:none">
+          <div class="order-top"><strong>${esc(t.category)} ${t.order_code ? `(#${esc(t.order_code)})` : ''}</strong><span class="badge ${tktBadge(t.status)}">${tktLabel(t.status)}</span></div>
+          ${t.message ? `<div class="muted">${esc(t.message)}</div>` : ''}
+          ${t.admin_reply ? `<div style="margin-top:6px;background:rgba(22,166,161,.12);padding:7px 10px;border-radius:10px;font-size:.8rem"><strong>رد الإدارة:</strong> ${esc(t.admin_reply)}</div>` : `<div class="muted" style="font-size:.73rem;margin-top:4px">بانتظار رد الدعم الفني...</div>`}
+        </div>`).join('') : `<div class="muted" style="text-align:center;padding:8px">لا توجد تذاكر سابقة.</div>`;
+
+        const m = openModal('الدعم الفني 24/7', `
+          <span class="badge b-green" style="align-self:flex-start">فريق الدعم متوفر 24/7</span>
+          <div class="field"><label>نوع المشكلة</label><select id="tkt-cat"><option>مشكلة في طلب</option><option>مشكلة في الحساب</option><option>مشكلة في المتجر/منتج</option><option>استفسار عام</option></select></div>
+          <div class="field"><label>رقم الطلب (اختياري)</label><input id="tkt-code" value="${order ? esc(order.order_code || order.id.slice(0, 6)) : ''}" placeholder="GH-12345" /></div>
+          <div class="field"><label>التفاصيل</label><textarea id="tkt-msg" rows="3" placeholder="اكتب تفاصيل المشكلة..."></textarea></div>
+          <button type="button" class="btn btn-teal btn-block" id="tkt-send"><i class="fa-solid fa-paper-plane"></i> إرسال التذكرة</button>
+          <hr style="border:none;border-top:1px solid var(--border);margin:6px 0" />
+          <strong style="font-size:.9rem">تذاكرك السابقة (${state.tickets.length})</strong>
+          <div style="display:flex;flex-direction:column;gap:8px">${listHtml}</div>
+        `);
+        m.querySelector('#tkt-send').onclick = async () => {
+          const message = m.querySelector('#tkt-msg').value.trim();
+          if (!message) return toast('اكتب تفاصيل المشكلة أولاً', 'warn');
+          try {
+            await supaFetch('support_tickets', {
+              method: 'POST',
+              body: JSON.stringify({
+                order_id: order ? order.id : null,
+                order_code: m.querySelector('#tkt-code').value.trim(),
+                sender_role: 'customer',
+                sender_id: state.user.id,
+                sender_name: state.user.full_name,
+                sender_phone: state.user.phone,
+                category: m.querySelector('#tkt-cat').value,
+                message,
+                status: 'open',
+              }),
+            });
+            closeModal(); toast('تم إرسال بلاغك للدعم الفني 24/7', 'ok'); syncLive();
+          } catch (e) { toast(e.message, 'err'); }
+        };
+      }
+      document.getElementById('m-support-247').onclick = () => openSupportModal(getActiveOrder() || state.orders[0] || null);
+      document.getElementById('m-about-app').onclick = () => openModal('نبذة عن التطبيق', `
+        <div style="text-align:center">
+          <span class="badge b-teal">دبّتي | DABBATI</span>
+          <h3 style="margin-top:6px">الغاز لباب بيتك في الناصرية</h3>
+        </div>
+        <p class="muted" style="line-height:1.7">منصة <strong>دبّتي</strong> هي تطبيق عراقي ذكي لطلب أسطوانات الغاز المنزلي ومستلزماتها (صوندات، منظمات، رؤوس طباخ وملحقات) مع تتبع مباشر للستوتات المتاحة حولك ودعم فني متواصل 24/7.</p>
+      `);
+
+      function renderAll() { renderHome(); renderShop(); renderCart(); renderOrders(); renderProfile(); }
+      function switchTab(t) {
+        document.querySelectorAll('#view-customer .tab').forEach((x) => x.classList.remove('active'));
+        document.getElementById(`c-tab-${t}`).classList.add('active');
+        document.querySelectorAll('#c-nav .nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.t === t));
+        if (t === 'home' && map) setTimeout(() => map.invalidateSize(), 100);
+        if (t === 'shop') renderShop();
+        if (t === 'cart') renderCart();
+        if (t === 'profile') renderProfile();
+      }
+      document.querySelectorAll('#c-nav .nav-btn').forEach((b) => b.onclick = () => switchTab(b.dataset.t));
+
+      /* ================= BOOT ================= */
+      (async function boot() {
+        await loadStatic();
+        const savedId = safeStorage.getItem(SESSION_KEY);
+        if (savedId) {
+          try {
+            const rows = await supaFetch(`customers?id=eq.${savedId}&select=*`);
+            if (rows && rows[0]) { state.user = rows[0]; enterApp(); }
+          } catch (e) {}
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
