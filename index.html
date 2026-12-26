@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>دبّتي | DABBATI – الغاز لباب بيتك</title>
+  <!-- إعدادات PWA والشعار والاسم (Android + iOS) -->
+  <meta name="theme-color" content="#101E35" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دبّتي" />
+  <meta name="application-name" content="دبّتي" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="pwa-icon-link" rel="icon" type="image/svg+xml" />
+  <link id="pwa-apple-icon" rel="apple-touch-icon" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -490,6 +500,11 @@
         </div>
 
         <div class="menu-list">
+          <button type="button" class="menu-row" id="m-install-pwa">
+            <div class="menu-ico" style="background:rgba(22,166,161,.16);color:var(--teal)"><i class="fa-solid fa-download"></i></div>
+            <div style="flex:1"><strong>تثبيت تطبيق دبّتي على الهاتف</strong><small id="m-install-sub">ثبّته على الشاشة الرئيسية كأنه تطبيق أصلي</small></div>
+            <i class="fa-solid fa-chevron-left muted"></i>
+          </button>
           <button type="button" class="menu-row" id="m-edit-profile">
             <div class="menu-ico" style="background:rgba(22,166,161,.14);color:var(--teal)"><i class="fa-solid fa-user-pen"></i></div>
             <div style="flex:1"><strong>تعديل البيانات الشخصية</strong><small>تحديث الاسم والعنوان في قاعدة البيانات</small></div>
@@ -1462,6 +1477,7 @@
 
       /* ================= BOOT ================= */
       (async function boot() {
+        initPWA();
         try {
           const s = await supaFetch('app_settings?id=eq.1');
           if (s && s[0]) state.settings = { ...state.settings, ...s[0] };
@@ -1474,6 +1490,122 @@
           } catch (e) {}
         }
       })();
+
+      /* ================= PWA SETUP (MANIFEST + ICON + INSTALL + UPDATE) ================= */
+      let deferredInstallPrompt = null;
+
+      function initPWA() {
+        // 1. شعار تطبيق دبّتي (SVG -> Data URI + PNG Canvas لأجهزة iOS/Android)
+        const appSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#101E35"/>
+          <rect x="196" y="170" width="120" height="34" rx="17" fill="#CBD5E1"/>
+          <path d="M170 188 C170 148, 342 148, 342 188" fill="none" stroke="#16A6A1" stroke-width="22" stroke-linecap="round"/>
+          <rect x="140" y="196" width="232" height="214" rx="68" fill="#16A6A1"/>
+          <rect x="140" y="282" width="232" height="42" fill="#101E35" opacity="0.22"/>
+          <rect x="170" y="400" width="172" height="30" rx="15" fill="#0D7370"/>
+          <path d="M256 52 C256 52, 308 90, 298 128 C294 146, 278 158, 256 158 C234 158, 218 146, 214 128 C204 90, 256 52, 256 52 Z" fill="#F59E0B"/>
+          <path d="M256 86 C256 86, 278 106, 273 128 C271 138, 264 145, 256 145 C248 145, 241 138, 239 128 C234 106, 256 86, 256 86 Z" fill="#FFFFFF" opacity="0.94"/>
+        </svg>`;
+        const svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(appSvg);
+
+        const iconLink = document.getElementById('pwa-icon-link');
+        if (iconLink) iconLink.href = svgDataUrl;
+
+        const appleIcon = document.getElementById('pwa-apple-icon');
+        if (appleIcon) appleIcon.href = svgDataUrl;
+
+        // تحويل الشعار إلى PNG 192x192 و 512x512 لضمان ظهور الأيقونة في كل الهواتف
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const c512 = document.createElement('canvas');
+            c512.width = 512; c512.height = 512;
+            c512.getContext('2d').drawImage(img, 0, 0, 512, 512);
+            const png512 = c512.toDataURL('image/png');
+            if (appleIcon) appleIcon.href = png512;
+
+            const manifest = {
+              name: 'دبّتي | الغاز لباب بيتك',
+              short_name: 'دبّتي',
+              description: 'تطبيق دبّتي لطلب أسطوانات الغاز المنزلي ومستلزماتها في الناصرية',
+              start_url: location.href,
+              display: 'standalone',
+              orientation: 'portrait',
+              background_color: '#101E35',
+              theme_color: '#101E35',
+              dir: 'rtl',
+              lang: 'ar',
+              icons: [
+                { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+                { src: svgDataUrl, sizes: 'any', type: 'image/svg+xml' },
+              ],
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+            const manLink = document.getElementById('pwa-manifest-link');
+            if (manLink) manLink.href = URL.createObjectURL(blob);
+          } catch (e) {}
+        };
+        img.src = svgDataUrl;
+
+        // 2. التقاط حدث التثبيت على أندرويد و Chrome
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          const sub = document.getElementById('m-install-sub');
+          if (sub) sub.textContent = 'جاهز للتثبيت الآن بضغطة واحدة';
+        });
+
+        window.addEventListener('appinstalled', () => {
+          deferredInstallPrompt = null;
+          toast('تم تثبيت تطبيق دبّتي على هاتفك!', 'ok');
+          const sub = document.getElementById('m-install-sub');
+          if (sub) sub.textContent = 'التطبيق مثبّت بالفعل على جهازك';
+        });
+
+        // 3. زر تثبيت التطبيق داخل تبويب حسابي
+        const instBtn = document.getElementById('m-install-pwa');
+        if (instBtn) {
+          instBtn.onclick = async () => {
+            if (deferredInstallPrompt) {
+              deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              if (choice.outcome === 'accepted') toast('جاري تثبيت تطبيق دبّتي...', 'ok');
+              deferredInstallPrompt = null;
+            } else {
+              const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+              const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+              if (isStandalone) return toast('التطبيق مثبّت بالفعل وتعمل منه الآن!', 'ok');
+              openModal('تثبيت تطبيق دبّتي', isIos
+                ? `<div style="line-height:1.8;font-size:.9rem">
+                    <p>لتثبيت <strong>دبّتي</strong> على الآيفون (Safari):</p>
+                    <p>1. اضغط على زر <strong>المشاركة</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> أسفل الشاشة.</p>
+                    <p>2. اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</p>
+                    <p>3. اضغط <strong>إضافة</strong> وسيظهر شعار دبّتي على شاشتك!</p>
+                   </div>`
+                : `<div style="line-height:1.8;font-size:.9rem">
+                    <p>لتثبيت <strong>دبّتي</strong> على أندرويد:</p>
+                    <p>1. افتح قائمة المتصفح (<strong>⋮</strong>) بالأعلى.</p>
+                    <p>2. اضغط على <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</p>
+                   </div>`);
+            }
+          };
+        }
+
+        // 4. فحص وجود Service Worker للتحديث التلقائي (يعمل عند رفع ملف sw.js بجانب الصفحة)
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+          navigator.serviceWorker.register('./sw.js').then((reg) => {
+            reg.addEventListener('updatefound', () => {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', () => {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  toast('يتوفر تحديث جديد للتطبيق! أعد فتح التطبيق للتطبيق التلقائي.', 'ok');
+                }
+              });
+            });
+          }).catch(() => {});
+        }
+      }
     })();
   </script>
 </body>
