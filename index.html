@@ -562,7 +562,7 @@
     (function () {
       const SUPA_BASE = 'https://huggtkhxiitztzisijmb.supabase.co';
       const SUPA_URL = `${SUPA_BASE}/rest/v1/`;
-      const PHOTO_FN_URL = `${SUPA_BASE}/functions/v1/driver-photo`;
+      const PUBLIC_PHOTO_BASE = `${SUPA_BASE}/storage/v1/object/public/driver-photos/`;
       const SUPA_KEY = 'sb_publishable_3Z5-8Sdq2FHTkJBpt0XP7A_MZZi5rUL';
       const SESSION_KEY = 'dabbati_customer_session_v1';
       const THEME_KEY = 'dabbati_customer_theme_v1';
@@ -570,9 +570,6 @@
       const NASIRIYAH = [31.0439, 46.2573];
       const STOTA_PLACEHOLDER = 'https://placehold.co/120x120/101E35/16A6A1?text=STOTA';
       const PROD_PLACEHOLDER = 'https://placehold.co/320x240/F3F6FA/101E35?text=DABBATI';
-
-      // Cache مؤقت لروابط صور الستوتات الموقعة حتى لا تُطلب كل 3 ثوانٍ
-      const signedPhotoCache = new Map();
 
       const memStore = new Map();
       const safeStorage = {
@@ -649,25 +646,11 @@
         return haversineKm(Number(lat), Number(lng), cLat, cLng) <= maxKm;
       }
 
-      async function resolveDriverPhotoUrl(storedPath) {
+      function getPublicDriverPhotoUrl(storedPath) {
         if (!storedPath) return STOTA_PLACEHOLDER;
         if (/^https?:\/\//i.test(storedPath)) return storedPath;
-        if (signedPhotoCache.has(storedPath)) return signedPhotoCache.get(storedPath);
-        if (storedPath.startsWith('drivers/')) {
-          try {
-            const res = await fetch(PHOTO_FN_URL, {
-              method: 'POST',
-              headers: { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}`, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'sign', path: storedPath }),
-            });
-            const data = await res.json();
-            if (res.ok && data && data.signed_url) {
-              signedPhotoCache.set(storedPath, data.signed_url);
-              return data.signed_url;
-            }
-          } catch (e) {}
-        }
-        return STOTA_PLACEHOLDER;
+        const cleanPath = String(storedPath).replace(/^\/+/, '');
+        return `${PUBLIC_PHOTO_BASE}${cleanPath}`;
       }
 
       async function hashPass(text) {
@@ -805,7 +788,6 @@
         showView('view-customer');
         syncLive();
         if (state.pollTimer) clearInterval(state.pollTimer);
-        // تحديث لحظي كل 3 ثوانٍ ليعكس تعديلات الإدارة (الأسعار، التوصيل، التغطية، المنتجات، المندوبين) فوراً
         state.pollTimer = setInterval(syncLive, 3000);
       }
 
@@ -1015,8 +997,7 @@
           s3.classList.remove('hidden');
           const idx = active.status === 'pending' ? 0 : active.status === 'accepted' ? 1 : active.status === 'on_the_way' ? 2 : 3;
           const drvObj = state.allApprovedDrivers.find((d) => d.id === active.driver_id) || state.liveDrivers.find((d) => d.id === active.driver_id);
-          const photoPath = drvObj?.stota_photo_url || '';
-          const cachedUrl = signedPhotoCache.get(photoPath) || (/^https?:\/\//i.test(photoPath) ? photoPath : STOTA_PLACEHOLDER);
+          const photoUrl = getPublicDriverPhotoUrl(drvObj?.stota_photo_url || '');
 
           s3.innerHTML = active.status === 'pending'
             ? `<div class="radar-box">
@@ -1032,7 +1013,7 @@
                 <div class="order-top"><strong>طلب #${esc(active.order_code || active.id.slice(0, 6))}</strong><span class="badge ${stBadge(active.status)}">${stLabel(active.status)}</span></div>
                 <div class="timeline">${['أُرسل', 'قُبل', 'في الطريق', 'تم التسليم'].map((lb, i) => `<div class="tl-step ${i <= idx ? 'done' : ''}"><div class="tl-dot"><i class="fa-solid ${i <= idx ? 'fa-check' : 'fa-circle'}"></i></div><span>${lb}</span></div>`).join('')}</div>
                 <div style="display:flex;gap:10px;align-items:center;background:var(--surface-2);padding:10px;border-radius:14px">
-                  <img id="active-stota-img" class="stota-thumb" src="${esc(cachedUrl)}" alt="الستوتة" onerror="this.src='${STOTA_PLACEHOLDER}'" />
+                  <img id="active-stota-img" class="stota-thumb" src="${esc(photoUrl)}" alt="الستوتة" onerror="this.src='${STOTA_PLACEHOLDER}'" />
                   <div class="order-meta">
                     <span>المندوب: <strong>${esc(active.driver_name || '-')}</strong></span>
                     <span>الإجمالي: <strong>${fmt(active.total_price)}</strong></span>
@@ -1044,13 +1025,6 @@
                   <button type="button" class="btn btn-danger btn-sm" id="s3-cancel">إلغاء</button>
                 </div>
               </div>`;
-
-          if (photoPath && photoPath.startsWith('drivers/') && !signedPhotoCache.has(photoPath)) {
-            resolveDriverPhotoUrl(photoPath).then((url) => {
-              const imgEl = document.getElementById('active-stota-img');
-              if (imgEl && url) imgEl.src = url;
-            });
-          }
 
           s3.querySelector('#s3-cancel').onclick = () => openCancelModal(active);
           s3.querySelector('#s3-sup').onclick = () => openSupportModal(active);
@@ -1495,7 +1469,6 @@
       let deferredInstallPrompt = null;
 
       function initPWA() {
-        // 1. شعار تطبيق دبّتي (SVG -> Data URI + PNG Canvas لأجهزة iOS/Android)
         const appSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
           <rect width="512" height="512" rx="112" fill="#101E35"/>
           <rect x="196" y="170" width="120" height="34" rx="17" fill="#CBD5E1"/>
@@ -1514,7 +1487,6 @@
         const appleIcon = document.getElementById('pwa-apple-icon');
         if (appleIcon) appleIcon.href = svgDataUrl;
 
-        // تحويل الشعار إلى PNG 192x192 و 512x512 لضمان ظهور الأيقونة في كل الهواتف
         const img = new Image();
         img.onload = () => {
           try {
@@ -1547,7 +1519,6 @@
         };
         img.src = svgDataUrl;
 
-        // 2. التقاط حدث التثبيت على أندرويد و Chrome
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           deferredInstallPrompt = e;
@@ -1562,7 +1533,6 @@
           if (sub) sub.textContent = 'التطبيق مثبّت بالفعل على جهازك';
         });
 
-        // 3. زر تثبيت التطبيق داخل تبويب حسابي
         const instBtn = document.getElementById('m-install-pwa');
         if (instBtn) {
           instBtn.onclick = async () => {
@@ -1591,7 +1561,6 @@
           };
         }
 
-        // 4. فحص وجود Service Worker للتحديث التلقائي (يعمل عند رفع ملف sw.js بجانب الصفحة)
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           navigator.serviceWorker.register('./sw.js').then((reg) => {
             reg.addEventListener('updatefound', () => {
