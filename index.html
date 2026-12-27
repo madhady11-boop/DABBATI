@@ -466,23 +466,6 @@
     .toast.ok { background: #047857; }
     .toast.err { background: #B91C1C; }
     .toast.warn { background: #B45309; }
-  
-    .quick-msg-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: .78rem;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: .15s ease;
-    }
-    .quick-msg-btn:active {
-      transform: scale(.96);
-      background: var(--border);
-    }
   </style>
 </head>
 <body>
@@ -584,43 +567,7 @@
           <button type="submit" class="btn btn-teal btn-block auth-submit-btn" id="ca-submit">
             <i class="fa-solid fa-right-to-bracket"></i> دخول الزبون
           </button>
-          <button type="button" class="btn btn-ghost btn-sm btn-block" id="ca-forgot-btn" style="margin-top:6px">
-            <i class="fa-solid fa-key"></i> نسيت كلمة المرور؟
-          </button>
         </form>
-        <div id="ca-otp-box" class="auth-form-stack hidden" style="margin-top:8px">
-          <div style="text-align:center;background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px">
-            <strong style="display:block;font-size:.95rem;margin-bottom:4px">
-              <i class="fa-brands fa-telegram" style="color:#0088cc"></i> التحقق عبر بوت التلغرام
-            </strong>
-            <small id="ca-otp-msg" class="muted">اضغط الزر بالأسفل لفتح البوت واستلام رمز التحقق (6 أرقام)</small>
-          </div>
-
-          <a id="ca-otp-tg-link" href="#" target="_blank" rel="noopener" class="btn btn-primary btn-block">
-            <i class="fa-brands fa-telegram"></i> فتح بوت التلغرام لاستلام الرمز
-          </a>
-
-          <div class="field">
-            <label for="ca-otp-code">أدخل رمز التحقق (6 أرقام)</label>
-            <div class="auth-input-wrap">
-              <i class="fa-solid fa-key auth-input-ico"></i>
-              <input id="ca-otp-code" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="123456" style="letter-spacing:6px;text-align:center;font-weight:800" />
-            </div>
-          </div>
-
-          <button type="button" class="btn btn-teal btn-block auth-submit-btn" id="ca-otp-verify">
-            <i class="fa-solid fa-circle-check"></i> تأكيد الرمز والدخول
-          </button>
-
-          <div style="display:flex;gap:8px">
-            <button type="button" class="btn btn-ghost btn-sm btn-block" id="ca-otp-resend">
-              <i class="fa-solid fa-rotate-right"></i> إعادة إرسال
-            </button>
-            <button type="button" class="btn btn-ghost btn-sm btn-block" id="ca-otp-back">
-              <i class="fa-solid fa-arrow-right"></i> رجوع
-            </button>
-          </div>
-        </div>
         <div class="auth-footer-note">
           <i class="fa-solid fa-fire-flame-simple"></i>
           <span>منصة دبّتي • تطبيق الزبون V2.4.5</span>
@@ -755,8 +702,8 @@
         <div id="shop-banners" class="banner-carousel hidden"></div>
         <div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div>
-            <strong style="font-size:1.05rem"><i class="fa-solid fa-store" style="color:var(--teal)"></i> متجر مستلزمات الغاز</strong>
-            <div class="muted">صوندات، منظمات، رؤوس طباخ وملحقات أصلية</div>
+            <strong style="font-size:1.05rem"><i class="fa-solid fa-store" style="color:var(--teal)"></i> متجر المنصة</strong>
+            <div class="muted">مسواك، مواد غذائية، منظفات و كل ماتحتاجه</div>
           </div>
           <button type="button" class="btn btn-ghost btn-sm" id="shop-refresh"><i class="fa-solid fa-rotate"></i> تحديث</button>
         </div>
@@ -908,9 +855,6 @@
           loyalty_orders_required: 5,
           telegram_bot_token: '',
           telegram_admin_chat_id: '',
-          otp_required: false,
-          telegram_bot_username: '',
-          otp_worker_url: 'https://odd-tree-4b72.madhady11.workers.dev',
         },
         user: null,
         addons: [],
@@ -1263,66 +1207,6 @@
 
       /* ================= 7. AUTH FLOW ================= */
       let authMode = 'login';
-      let pendingOtpUser = null;
-
-      function hideOtpScreen() {
-        pendingOtpUser = null;
-        document.getElementById('ca-otp-box').classList.add('hidden');
-        document.getElementById('ca-form').classList.remove('hidden');
-        document.getElementById('ca-seg').classList.remove('hidden');
-        document.getElementById('ca-otp-code').value = '';
-        document.getElementById('ca-err').classList.add('hidden');
-      }
-
-      async function sendOtpRequest(customerId) {
-        const base = String(state.settings.otp_worker_url || '').replace(/\/+$/, '');
-        if (!base) throw new Error('رابط خادم التحقق غير مضبوط من الإدارة.');
-        const res = await fetch(`${base}/send-otp`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ customer_id: customerId }),
-        });
-        return res.json();
-      }
-
-      async function openOtpScreen(user, isNewAccount) {
-        pendingOtpUser = user;
-        document.getElementById('ca-form').classList.add('hidden');
-        document.getElementById('ca-seg').classList.add('hidden');
-        document.getElementById('ca-err').classList.add('hidden');
-        document.getElementById('ca-otp-box').classList.remove('hidden');
-        document.getElementById('ca-otp-code').value = '';
-
-        const botUser = String(state.settings.telegram_bot_username || '').replace(/^@+/, '').trim();
-        const tgLink = document.getElementById('ca-otp-tg-link');
-        const msgEl = document.getElementById('ca-otp-msg');
-
-        if (botUser) {
-          tgLink.href = `https://t.me/${botUser}?start=verify_${encodeURIComponent(user.id)}`;
-          tgLink.classList.remove('hidden');
-        } else {
-          tgLink.classList.add('hidden');
-        }
-
-        if (isNewAccount || !user.telegram_chat_id) {
-          msgEl.textContent = 'اضغط "فتح بوت التلغرام" ثم اضغط Start داخل البوت ليصلك رمز التحقق.';
-        } else {
-          msgEl.textContent = 'جاري إرسال رمز التحقق إلى حسابك في تلغرام...';
-          try {
-            const out = await sendOtpRequest(user.id);
-            if (out.ok) {
-              msgEl.textContent = 'تم إرسال الرمز إلى حسابك في تلغرام. أدخله بالأسفل.';
-              toast('تم إرسال الرمز على تلغرام', 'ok');
-            } else if (out.needs_link) {
-              msgEl.textContent = 'حسابك غير مربوط بالبوت بعد — اضغط "فتح بوت التلغرام" ثم Start.';
-            } else {
-              msgEl.textContent = out.error || 'تعذر الإرسال، جرّب فتح البوت يدوياً.';
-            }
-          } catch (e) {
-            msgEl.textContent = 'تعذر الاتصال بخادم التحقق، جرّب فتح البوت يدوياً.';
-          }
-        }
-      }
 
       document.querySelectorAll('#ca-seg button').forEach((b) => {
         b.onclick = () => {
@@ -1344,19 +1228,10 @@
         const phone = normalizePhone(document.getElementById('ca-phone').value);
         const pass = document.getElementById('ca-pass').value;
         try {
-          // جلب أحدث إعدادات OTP من الإدارة
-          const sLatest = await supaFetch('app_settings?id=eq.1').catch(() => null);
-          if (sLatest && sLatest[0]) state.settings = { ...state.settings, ...sLatest[0] };
-
           const blk = await checkCustomerBlocked(phone);
           if (blk) throw new Error(`هذا الرقم محظور من استخدام تطبيق الزبون (${blk.reason || 'بقرار من الإدارة'}).`);
           const pHash = await hashPass(pass);
-
-          let loggedUser = null;
-          let isNew = false;
-
           if (authMode === 'register') {
-            isNew = true;
             const name = document.getElementById('ca-name').value.trim();
             const pass2 = document.getElementById('ca-pass2').value;
             const address = document.getElementById('ca-addr').value.trim();
@@ -1367,24 +1242,19 @@
             if (Array.isArray(ex) && ex.length > 0) throw new Error('هذا الرقم مسجل مسبقاً كزبون.');
             const res = await supaFetch('customers', {
               method: 'POST',
-              body: JSON.stringify({ full_name: name, phone, password_hash: pHash, address, is_verified: false }),
+              body: JSON.stringify({ full_name: name, phone, password_hash: pHash, address }),
             });
-            loggedUser = res[0];
+            state.user = res[0];
+            safeStorage.setItem(SESSION_KEY, state.user.id);
+            toast('تم إنشاء حسابك بنجاح!', 'ok');
           } else {
             const rows = await supaFetch(`customers?phone=eq.${encodeURIComponent(phone)}&select=*`);
             if (!Array.isArray(rows) || !rows.length) throw new Error('رقم الهاتف غير مسجل كزبون.');
             if (rows[0].password_hash !== pHash) throw new Error('كلمة المرور غير صحيحة.');
-            loggedUser = rows[0];
+            state.user = rows[0];
+            safeStorage.setItem(SESSION_KEY, state.user.id);
+            toast('مرحباً بك في دبّتي', 'ok');
           }
-
-          if (state.settings.otp_required && state.settings.otp_worker_url) {
-            await openOtpScreen(loggedUser, isNew);
-            return;
-          }
-
-          state.user = loggedUser;
-          safeStorage.setItem(SESSION_KEY, state.user.id);
-          toast(isNew ? 'تم إنشاء حسابك بنجاح!' : 'مرحباً بك في دبّتي', 'ok');
           enterApp();
         } catch (err) {
           errEl.textContent = err.message;
@@ -1392,59 +1262,6 @@
           toast(err.message, 'err');
         }
       };
-
-      document.getElementById('ca-otp-verify').onclick = async () => {
-        const errEl = document.getElementById('ca-err');
-        errEl.classList.add('hidden');
-        if (!pendingOtpUser) return;
-        const code = document.getElementById('ca-otp-code').value.trim();
-        if (code.length < 4) {
-          errEl.textContent = 'يرجى إدخال رمز التحقق المكوّن من 6 أرقام.';
-          errEl.classList.remove('hidden');
-          return;
-        }
-        const btn = document.getElementById('ca-otp-verify');
-        const orig = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق...';
-        try {
-          const base = String(state.settings.otp_worker_url || '').replace(/\/+$/, '');
-          const res = await fetch(`${base}/verify-otp`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ customer_id: pendingOtpUser.id, code }),
-          });
-          const out = await res.json();
-          if (!out.ok) throw new Error(out.error || 'الرمز غير صحيح.');
-          pendingOtpUser.is_verified = true;
-          state.user = pendingOtpUser;
-          safeStorage.setItem(SESSION_KEY, state.user.id);
-          hideOtpScreen();
-          toast('تم التحقق والدخول بنجاح!', 'ok');
-          enterApp();
-        } catch (err) {
-          errEl.textContent = err.message;
-          errEl.classList.remove('hidden');
-          toast(err.message, 'err');
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = orig;
-        }
-      };
-
-      document.getElementById('ca-otp-resend').onclick = async () => {
-        if (!pendingOtpUser) return;
-        try {
-          const out = await sendOtpRequest(pendingOtpUser.id);
-          if (out.ok) toast('تم إرسال رمز جديد إلى تلغرام', 'ok');
-          else if (out.needs_link) toast('افتح بوت التلغرام واضغط Start أولاً', 'warn');
-          else toast(out.error || 'تعذر إعادة الإرسال', 'err');
-        } catch (e) {
-          toast('تعذر الاتصال بخادم التحقق', 'err');
-        }
-      };
-
-      document.getElementById('ca-otp-back').onclick = hideOtpScreen;
 
       function enterApp() {
         document.getElementById('cust-top-name').textContent = state.user.full_name;
@@ -1462,7 +1279,6 @@
         state.tickets = [];
         state.appliedDiscount = null;
         safeStorage.removeItem(SESSION_KEY);
-        hideOtpScreen();
         showView('view-auth');
       };
 
@@ -1820,17 +1636,6 @@
                     </span>
                   </div>
                 </div>
-                <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 10px">
-                  <div class="muted" style="font-size:.76rem;font-weight:700;margin-bottom:6px">
-                    <i class="fa-solid fa-bolt" style="color:var(--orange)"></i> رسائل سريعة للمندوب
-                  </div>
-                  <div style="display:flex;flex-wrap:wrap;gap:6px">
-                    <button type="button" class="quick-msg-btn" data-qmsg="أني بالباب">🚪 أني بالباب</button>
-                    <button type="button" class="quick-msg-btn" data-qmsg="دق الجرس">🔔 دق الجرس</button>
-                    <button type="button" class="quick-msg-btn" data-qmsg="خلّيها يم الحارس">🛡️ يم الحارس</button>
-                    <button type="button" class="quick-msg-btn" data-qmsg="انتظرني دقيقتين">⏱️ انتظرني دقيقتين</button>
-                  </div>
-                </div>
                 <div style="display:flex;gap:7px;flex-wrap:wrap">
                   ${active.driver_phone ? `<a class="btn btn-success btn-sm" href="tel:${esc(active.driver_phone)}"><i class="fa-solid fa-phone"></i> اتصال</a>` : ''}
                   <button type="button" class="btn btn-ghost btn-sm" id="s3-sup"><i class="fa-solid fa-headset"></i> بلاغ / دعم</button>
@@ -1842,9 +1647,6 @@
           if (retryBtn) retryBtn.onclick = () => retryOrderSearch(active);
           s3.querySelector('#s3-cancel').onclick = () => openCancelModal(active);
           s3.querySelector('#s3-sup').onclick = () => openSupportModal(active);
-          s3.querySelectorAll('[data-qmsg]').forEach((b) => {
-            b.onclick = () => sendQuickDriverNote(active.id, b.dataset.qmsg);
-          });
           if (drvObj && map) drawActiveRoute(drvObj, active);
         } else {
           if (routeLayer && map) { map.removeLayer(routeLayer); routeLayer = null; }
@@ -2574,7 +2376,6 @@
             <div style="display:flex;gap:7px;flex-wrap:wrap">
               ${isManual ? `<button type="button" class="btn btn-teal btn-sm" data-retry="${esc(o.id)}"><i class="fa-solid fa-rotate-right"></i> إعادة البحث</button>` : ''}
               ${['pending', 'accepted', 'on_the_way'].includes(o.status) ? `<button type="button" class="btn btn-danger btn-sm" data-cancel="${esc(o.id)}">إلغاء</button>` : ''}
-              ${o.status === 'delivered' ? `<button type="button" class="btn btn-primary btn-sm" data-reorder="${esc(o.id)}"><i class="fa-solid fa-rotate-right"></i> إعادة الطلب</button>` : ''}
               ${o.status === 'delivered' && !o.driver_rating && !o.rating ? `<button type="button" class="btn btn-orange btn-sm" data-rate="${esc(o.id)}"><i class="fa-solid fa-star"></i> تقييم المندوب</button>` : ''}
               <button type="button" class="btn btn-ghost btn-sm" data-sup="${esc(o.id)}"><i class="fa-solid fa-headset"></i> بلاغ / دعم</button>
             </div>
@@ -2585,17 +2386,6 @@
         box.querySelectorAll('[data-cancel]').forEach((b) => { b.onclick = () => openCancelModal(state.orders.find((x) => x.id === b.dataset.cancel)); });
         box.querySelectorAll('[data-rate]').forEach((b) => { b.onclick = () => openRatingModal(state.orders.find((x) => x.id === b.dataset.rate)); });
         box.querySelectorAll('[data-sup]').forEach((b) => { b.onclick = () => openSupportModal(state.orders.find((x) => x.id === b.dataset.sup)); });
-        box.querySelectorAll('[data-reorder]').forEach((b) => {
-          b.onclick = () => {
-            const o = state.orders.find((x) => x.id === b.dataset.reorder);
-            if (!o) return;
-            state.qty = Math.max(1, Number(o.qty || 1));
-            if (o.area_name) document.getElementById('c-address').value = o.area_name;
-            switchTab('home');
-            renderPricing();
-            toast(`تم تجهيز طلب جديد (${state.qty} دبة)`, 'ok');
-          };
-        });
       }
 
       document.querySelectorAll('#c-ord-seg button').forEach((b) => {
@@ -2880,93 +2670,6 @@
             });
           }).catch(() => {});
         }
-      }
-      // ================= Quick Driver Notes =================
-      async function sendQuickDriverNote(orderId, msg) {
-        if (!orderId) return;
-        try {
-          const stamp = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
-          await supaFetch(`orders?id=eq.${encodeURIComponent(orderId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ note: `[${stamp}] ${msg}` }),
-          });
-          toast(`تم إرسال للمندوب: "${msg}"`, 'ok');
-          syncLive();
-        } catch (e) {
-          toast('تعذر إرسال الرسالة، حاول مجدداً', 'err');
-        }
-      }
-
-      // ================= Forgot Password via Telegram OTP =================
-      const forgotBtn = document.getElementById('ca-forgot-btn');
-      if (forgotBtn) {
-        forgotBtn.onclick = () => {
-          const prePhone = (document.getElementById('ca-phone')?.value || '').trim();
-          openModal('استعادة كلمة المرور عبر تلغرام', `
-            <div style="display:flex;flex-direction:column;gap:10px">
-              <div class="field">
-                <label>رقم الهاتف المسجل</label>
-                <input id="fp-phone" type="tel" dir="ltr" value="${esc(prePhone)}" placeholder="078XXXXXXXX" />
-              </div>
-              <button type="button" class="btn btn-primary btn-block" id="fp-send-btn">
-                <i class="fa-brands fa-telegram"></i> إرسال رمز التحقق على تلغرام
-              </button>
-              <div id="fp-step2" class="hidden" style="display:flex;flex-direction:column;gap:10px;margin-top:6px">
-                <div class="field">
-                  <label>رمز التحقق (6 أرقام)</label>
-                  <input id="fp-code" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="123456" style="text-align:center;letter-spacing:4px;font-weight:800" />
-                </div>
-                <div class="field">
-                  <label>كلمة المرور الجديدة</label>
-                  <input id="fp-newpass" type="password" placeholder="••••••" />
-                </div>
-                <button type="button" class="btn btn-teal btn-block" id="fp-save-btn">
-                  <i class="fa-solid fa-circle-check"></i> حفظ كلمة المرور الجديدة
-                </button>
-              </div>
-            </div>
-          `);
-
-          document.getElementById('fp-send-btn').onclick = async () => {
-            const phone = document.getElementById('fp-phone').value.trim();
-            if (!phone) return toast('أدخل رقم الهاتف أولاً', 'err');
-            if (!state.settings.otp_worker_url) return toast('رابط خادم التحقق غير مضبوط', 'err');
-            try {
-              const res = await fetch(`${state.settings.otp_worker_url.replace(/\/$/, '')}/send-reset-otp`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone }),
-              });
-              const data = await res.json();
-              if (!data.ok) throw new Error(data.error || 'تعذر إرسال الرمز');
-              document.getElementById('fp-step2').classList.remove('hidden');
-              toast(data.message || 'تم إرسال الرمز إلى تلغرام', 'ok');
-            } catch (e) {
-              toast(e.message, 'err');
-            }
-          };
-
-          document.getElementById('fp-save-btn').onclick = async () => {
-            const phone = document.getElementById('fp-phone').value.trim();
-            const code = document.getElementById('fp-code').value.trim();
-            const newPass = document.getElementById('fp-newpass').value;
-            if (!code || newPass.length < 4) return toast('أدخل الرمز وكلمة مرور من 4 أحرف على الأقل', 'err');
-            try {
-              const newHash = await hashPass(newPass);
-              const res = await fetch(`${state.settings.otp_worker_url.replace(/\/$/, '')}/reset-password`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ phone, code, new_password_hash: newHash }),
-              });
-              const data = await res.json();
-              if (!data.ok) throw new Error(data.error || 'فشل تغيير كلمة المرور');
-              closeModal();
-              toast('تم تغيير كلمة المرور بنجاح — سجل الدخول الآن', 'ok');
-            } catch (e) {
-              toast(e.message, 'err');
-            }
-          };
-        };
       }
     })();
   </script>
