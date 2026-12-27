@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>دبّتي | DABBATI – الغاز لباب بيتك</title>
+  <title>دبّتي | DABBATI – الغاز لباب بيتك (V2.4.5)</title>
+
   <!-- إعدادات PWA والشعار والاسم (Android + iOS) -->
   <meta name="theme-color" content="#101E35" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -11,14 +12,18 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="دبّتي" />
   <meta name="application-name" content="دبّتي" />
+
   <link id="pwa-manifest-link" rel="manifest" />
   <link id="pwa-icon-link" rel="icon" type="image/svg+xml" />
   <link id="pwa-apple-icon" rel="apple-touch-icon" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+    /* ================= 1. VARIABLES & BASE ================= */
     :root {
       --navy: #101E35;
       --navy-2: #172A49;
@@ -38,6 +43,7 @@
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
     }
+
     [data-theme="dark"] {
       --bg: #0B1220;
       --surface: #121E32;
@@ -47,7 +53,9 @@
       --muted: #94A3B8;
       --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     html, body {
       font-family: 'Cairo', system-ui, -apple-system, sans-serif;
       background: var(--bg);
@@ -57,14 +65,19 @@
       line-height: 1.5;
       overflow-x: hidden;
     }
+
     button, input, select, textarea { font-family: inherit; font-size: 0.93rem; }
     .hidden { display: none !important; }
     .muted { color: var(--muted); font-size: 0.83rem; }
 
     .view { display: none; min-height: 100vh; }
     .view.active { display: block; animation: fadeUp 0.22s ease; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
+    /* ================= 2. AUTH SCREEN ================= */
     .view-auth.active {
       display: flex;
       align-items: center;
@@ -78,12 +91,14 @@
         linear-gradient(155deg, #EEF4F8 0%, #E6EFF5 55%, #DDEAEF 100%);
       position: relative;
     }
+
     [data-theme="dark"] .view-auth.active {
       background:
         radial-gradient(circle at 18% 20%, rgba(22, 166, 161, 0.18) 0%, transparent 42%),
         radial-gradient(circle at 82% 80%, rgba(245, 158, 11, 0.08) 0%, transparent 36%),
         linear-gradient(155deg, #070D19 0%, #0B1526 55%, #0E2334 100%);
     }
+
     .auth-shell {
       width: 100%;
       max-width: 440px;
@@ -96,7 +111,12 @@
       flex-direction: column;
       position: relative;
     }
-    [data-theme="dark"] .auth-shell { border-color: rgba(255, 255, 255, 0.09); box-shadow: 0 26px 64px rgba(0, 0, 0, 0.52); }
+
+    [data-theme="dark"] .auth-shell {
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 26px 64px rgba(0, 0, 0, 0.52);
+    }
+
     .auth-hero {
       background:
         radial-gradient(circle at 50% 0%, rgba(22, 166, 161, 0.28) 0%, transparent 62%),
@@ -111,6 +131,7 @@
       justify-content: center;
       gap: 4px;
     }
+
     .auth-hero-top { position: absolute; top: 14px; left: 14px; z-index: 2; }
     .auth-theme-toggle { width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
     .auth-logo-ring { display: inline-flex; padding: 8px; border-radius: 26px; background: rgba(22, 166, 161, 0.14); border: 1px solid rgba(94, 234, 212, 0.26); margin-bottom: 6px; }
@@ -131,12 +152,26 @@
     .auth-input-wrap input[dir="ltr"] { text-align: right; }
     .auth-submit-btn { min-height: 48px; margin-top: 4px; border-radius: 14px; font-size: 0.96rem; font-weight: 800; background: linear-gradient(135deg, var(--teal) 0%, var(--teal-h) 100%); color: #fff; }
     .auth-footer-note { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); text-align: center; font-size: 0.74rem; color: var(--muted); font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; }
+
     @media (min-width: 900px) {
       .auth-shell { max-width: 880px; display: grid; grid-template-columns: 0.92fr 1.08fr; min-height: 540px; }
       .auth-body { padding: 34px 36px; }
     }
 
-    .topbar { position: sticky; top: 0; z-index: 500; padding: max(10px, var(--safe-t)) 14px 10px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    /* ================= 3. TOPBAR & LAYOUT ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 500;
+      padding: max(10px, var(--safe-t)) 14px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .brand-inline { display: flex; align-items: center; gap: 8px; min-width: 0; text-align: right; }
     .brand-inline strong { display: block; font-size: 0.96rem; line-height: 1.15; }
     .brand-inline small { display: block; font-size: 0.72rem; color: var(--muted); white-space: nowrap; }
@@ -150,7 +185,7 @@
     .tab { display: none; flex-direction: column; gap: 12px; }
     .tab.active { display: flex; }
 
-    /* البنرات الإعلانية */
+    /* ================= 4. BANNERS, LOYALTY & COUPONS ================= */
     .banner-carousel {
       display: flex;
       gap: 10px;
@@ -160,6 +195,7 @@
       padding-bottom: 2px;
     }
     .banner-carousel::-webkit-scrollbar { display: none; }
+
     .banner-slide {
       flex: 0 0 100%;
       scroll-snap-align: center;
@@ -173,19 +209,16 @@
       display: block;
       text-decoration: none;
     }
+
     @media (min-width: 720px) {
       .banner-slide { flex: 0 0 49%; height: 158px; }
     }
-    .banner-slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
+
+    .banner-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .banner-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(16,30,53,0.12) 0%, rgba(16,30,53,0.78) 100%);
+      background: linear-gradient(90deg, rgba(16, 30, 53, 0.12) 0%, rgba(16, 30, 53, 0.78) 100%);
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
@@ -195,27 +228,25 @@
     .banner-overlay strong { font-size: 1.02rem; font-weight: 800; line-height: 1.25; }
     .banner-overlay small { font-size: 0.78rem; color: #E2E8F0; margin-top: 2px; }
 
-    /* شريط الولاء */
     .loyalty-bar {
-      background: linear-gradient(135deg, rgba(245,158,11,0.14) 0%, rgba(22,166,161,0.14) 100%);
-      border: 1px solid rgba(245,158,11,0.35);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(22, 166, 161, 0.14) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       border-radius: 14px;
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
-    .loyalty-track { width: 100%; height: 8px; background: rgba(16,30,53,0.1); border-radius: 999px; overflow: hidden; }
-    [data-theme="dark"] .loyalty-track { background: rgba(255,255,255,0.12); }
+    .loyalty-track { width: 100%; height: 8px; background: rgba(16, 30, 53, 0.1); border-radius: 999px; overflow: hidden; }
+    [data-theme="dark"] .loyalty-track { background: rgba(255, 255, 255, 0.12); }
     .loyalty-fill { height: 100%; background: linear-gradient(90deg, var(--orange), var(--teal)); border-radius: 999px; transition: width 0.35s ease; }
 
-    /* الكوبونات */
     .coupon-row { display: flex; gap: 7px; align-items: center; }
     .coupon-row input { flex: 1; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
     .discount-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
     .discount-pill {
       border: 1px dashed var(--teal);
-      background: rgba(22,166,161,0.08);
+      background: rgba(22, 166, 161, 0.08);
       color: var(--teal-h);
       padding: 5px 10px;
       border-radius: 10px;
@@ -226,15 +257,74 @@
     }
     [data-theme="dark"] .discount-pill { color: #5EEAD4; }
 
+    .saved-addrs-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; align-items: center; }
+    .saved-addr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .saved-addr-chip.active { border-color: var(--teal); background: rgba(22, 166, 161, 0.12); color: var(--teal); }
+
+    .offline-stota-alert {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #B45309;
+      font-size: 0.79rem;
+      font-weight: 700;
+    }
+    [data-theme="dark"] .offline-stota-alert { color: #FCD34D; }
+
+    .update-banner {
+      position: fixed;
+      top: max(12px, var(--safe-t));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2500;
+      width: min(94vw, 420px);
+      background: var(--navy);
+      color: #fff;
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ================= 5. GRIDS, CARDS & FORMS ================= */
     .split-layout { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
     .g2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
     .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    @media (min-width: 641px) { .g2 { grid-template-columns: 1fr 1fr; } .shop-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (min-width: 1025px) { .split-layout { grid-template-columns: 1.25fr 0.75fr; gap: 16px; } .map-hero { height: calc(100vh - 180px) !important; min-height: 480px; } .shop-grid { grid-template-columns: repeat(4, 1fr); } }
+
+    @media (min-width: 641px) {
+      .g2 { grid-template-columns: 1fr 1fr; }
+      .shop-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 1025px) {
+      .split-layout { grid-template-columns: 1.25fr 0.75fr; gap: 16px; }
+      .map-hero { height: calc(100vh - 180px) !important; min-height: 480px; }
+      .shop-grid { grid-template-columns: repeat(4, 1fr); }
+    }
 
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); }
     .pad { padding: 14px; }
+
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; transition: transform 0.12s, opacity 0.12s; }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -251,9 +341,11 @@
     .field label { font-size: 0.8rem; font-weight: 700; }
     input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); outline: none; }
     input:focus, select:focus, textarea:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(22, 166, 161, 0.16); }
+
     .err-box { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); color: #B91C1C; padding: 10px 12px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; }
     [data-theme="dark"] .err-box { color: #FCA5A5; }
 
+    /* ================= 6. MAP & RADAR ================= */
     .map-wrap { position: relative; overflow: hidden; }
     .map-hero { width: 100%; height: 50vh; min-height: 290px; background: #DBEAFE; z-index: 1; }
     .map-fabs { position: absolute; top: 10px; left: 10px; z-index: 400; display: flex; flex-direction: column; gap: 6px; }
@@ -267,11 +359,18 @@
     .radar-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; text-align: center; gap: 10px; }
     .radar-ring { position: relative; width: 82px; height: 82px; border-radius: 50%; background: rgba(22, 166, 161, 0.16); display: grid; place-items: center; color: var(--teal); font-size: 2rem; }
     .radar-ring::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--teal); animation: pulse 1.5s infinite ease-out; }
-    @keyframes pulse { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.45); opacity: 0; } }
+    .radar-ring.warn { background: rgba(245, 158, 11, 0.18); color: var(--orange-h); }
+    .radar-ring.warn::after { display: none; }
+    @keyframes pulse {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
     /* حركة سلسة ودقيقة للستوتة واستدارتها */
     .leaflet-marker-icon.stota-smooth { transition: transform 1.2s linear !important; }
     .stota-marker { transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1); display: grid; place-items: center; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35)); }
 
+    /* ================= 7. SHOP, PROFILE, ORDERS ================= */
     .chips-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px; }
     .chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .chip.active { background: var(--teal); color: #fff; border-color: var(--teal); }
@@ -303,6 +402,7 @@
     .sum-row.discount strong { color: var(--success); }
     .sum-row.total { font-size: 1.05rem; font-weight: 800; padding-top: 6px; border-top: 1px solid var(--border); color: var(--text); }
     .sum-row.total strong { color: var(--orange-h); }
+
     .timeline { display: flex; justify-content: space-between; position: relative; margin: 10px 0 6px; padding: 0 4px; }
     .timeline::before { content: ''; position: absolute; top: 12px; left: 16px; right: 16px; height: 3px; background: var(--border); z-index: 0; }
     .tl-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.69rem; font-weight: 700; color: var(--muted); flex: 1; text-align: center; }
@@ -316,6 +416,7 @@
     .b-green { background: rgba(16, 185, 129, 0.15); color: #047857; }
     .b-red { background: rgba(239, 68, 68, 0.15); color: #B91C1C; }
     .b-red-solid { background: var(--danger); color: #fff; }
+
     .seg { display: flex; background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 4px; gap: 4px; }
     .seg button { flex: 1; border: none; background: transparent; color: var(--muted); font-weight: 700; padding: 8px; border-radius: 9px; cursor: pointer; }
     .seg button.active { background: var(--navy); color: #fff; }
@@ -324,14 +425,29 @@
     .kpi { padding: 12px; text-align: center; }
     .kpi span { display: block; font-size: 0.72rem; color: var(--muted); }
     .kpi strong { display: block; font-size: 1.08rem; font-weight: 800; }
+
     .order-card { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
     .order-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .order-meta { font-size: 0.82rem; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
     .stota-thumb { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; border: 1px solid var(--border); background: var(--surface-2); flex-shrink: 0; }
-    .rate-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(245,158,11,0.16); color: #B45309; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .rate-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(245, 158, 11, 0.16); color: #B45309; padding: 2px 7px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     [data-theme="dark"] .rate-pill { color: #FCD34D; }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 600; height: calc(66px + var(--safe-b)); padding-bottom: var(--safe-b); background: var(--surface); border-top: 1px solid var(--border); display: flex; justify-content: space-around; align-items: center; }
+    /* ================= 8. NAV, MODALS & TOASTS ================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 600;
+      height: calc(66px + var(--safe-b));
+      padding-bottom: var(--safe-b);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
     .nav-btn { position: relative; flex: 1; background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.69rem; font-weight: 700; cursor: pointer; padding: 4px 0; }
     .nav-btn i { font-size: 1.1rem; }
     .nav-btn.active { color: var(--teal); }
@@ -354,10 +470,20 @@
 </head>
 <body>
 
+  <!-- إشعار داخل التطبيق -->
   <div id="inapp-banner" class="inapp-banner hidden">
     <i class="fa-solid fa-fire-flame-simple" style="color:var(--orange);font-size:1.2rem"></i>
     <div style="flex:1;font-size:.82rem;font-weight:700" id="inapp-banner-txt">إشعار جديد</div>
-    <button type="button" class="icon-btn" style="width:28px;height:28px;background:rgba(255,255,255,.12);color:#fff;border:none" onclick="document.getElementById('inapp-banner').classList.add('hidden')"><i class="fa-solid fa-xmark"></i></button>
+    <button type="button" class="icon-btn" style="width:28px;height:28px;background:rgba(255,255,255,.12);color:#fff;border:none" onclick="document.getElementById('inapp-banner').classList.add('hidden')">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <!-- شريط توفر تحديث جديد -->
+  <div id="update-banner" class="update-banner hidden">
+    <i class="fa-solid fa-rocket" style="color:var(--orange);font-size:1.15rem"></i>
+    <div style="flex:1;font-size:.82rem;font-weight:700">يتوفر تحديث جديد للتطبيق!</div>
+    <button type="button" class="btn btn-teal btn-sm" id="btn-reload-app">تحديث الآن</button>
   </div>
 
   <!-- 1. CUSTOMER AUTH SCREEN -->
@@ -365,7 +491,9 @@
     <div class="auth-shell">
       <div class="auth-hero">
         <div class="auth-hero-top">
-          <button type="button" class="icon-btn auth-theme-toggle" data-theme-btn aria-label="تبديل المظهر"><i class="fa-solid fa-moon"></i></button>
+          <button type="button" class="icon-btn auth-theme-toggle" data-theme-btn aria-label="تبديل المظهر">
+            <i class="fa-solid fa-moon"></i>
+          </button>
         </div>
         <div class="auth-logo-ring">
           <svg viewBox="0 0 120 120" width="76" height="76" style="display:block;margin:0 auto">
@@ -442,7 +570,7 @@
         </form>
         <div class="auth-footer-note">
           <i class="fa-solid fa-fire-flame-simple"></i>
-          <span>منصة دبّتي • تطبيق الزبون</span>
+          <span>منصة دبّتي • تطبيق الزبون V2.4.5</span>
         </div>
       </div>
     </div>
@@ -468,7 +596,6 @@
     <main class="main">
       <!-- Tab 1: Home -->
       <div id="c-tab-home" class="tab active">
-        <!-- بنرات الإعلانات للرئيسية -->
         <div id="home-banners" class="banner-carousel hidden"></div>
 
         <div class="split-layout">
@@ -478,7 +605,9 @@
               <button type="button" class="fab" id="btn-cust-gps"><i class="fa-solid fa-location-crosshairs"></i> موقعي GPS</button>
               <button type="button" class="fab light" id="btn-toggle-zones"><i class="fa-solid fa-layer-group"></i> مناطق التغطية</button>
             </div>
-            <div class="zone-bar" id="cust-zone-bar"><i class="fa-solid fa-circle-check"></i><span>داخل منطقة التغطية: الناصرية</span></div>
+            <div class="zone-bar" id="cust-zone-bar">
+              <i class="fa-solid fa-circle-check"></i><span>داخل منطقة التغطية: الناصرية</span>
+            </div>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:12px">
@@ -491,11 +620,20 @@
                 </div>
                 <span class="badge b-teal" id="c-s1-stotas">0 ستوتة</span>
               </div>
-              <!-- عدّاد الولاء -->
+              <div id="c-offline-alert" class="offline-stota-alert hidden">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>لا يوجد مندوبون متصلون حالياً — قد يتعذر إرسال الطلب الآن.</span>
+              </div>
               <div id="c-loyalty-home" class="loyalty-bar"></div>
-              <button type="button" class="btn btn-teal btn-block" id="c-start-order"><i class="fa-solid fa-fire-flame-simple"></i> اطلب غاز الآن</button>
-              <button type="button" class="btn btn-orange btn-block btn-sm hidden" id="c-reorder-btn"><i class="fa-solid fa-rotate-right"></i> <span id="c-reorder-lbl">كرر آخر طلب</span></button>
-              <button type="button" class="btn btn-ghost btn-block btn-sm" id="c-go-shop-cta"><i class="fa-solid fa-store"></i> تصفح متجر المستلزمات</button>
+              <button type="button" class="btn btn-teal btn-block" id="c-start-order">
+                <i class="fa-solid fa-fire-flame-simple"></i> اطلب غاز الآن
+              </button>
+              <button type="button" class="btn btn-orange btn-block btn-sm hidden" id="c-reorder-btn">
+                <i class="fa-solid fa-rotate-right"></i> <span id="c-reorder-lbl">كرر آخر طلب</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-block btn-sm" id="c-go-shop-cta">
+                <i class="fa-solid fa-store"></i> تصفح متجر المستلزمات
+              </button>
             </div>
 
             <!-- Step 2 -->
@@ -503,6 +641,17 @@
               <div style="display:flex;justify-content:space-between;align-items:center">
                 <strong>تحديد الموقع والكمية</strong>
                 <button type="button" class="btn btn-ghost btn-sm" id="c-back-s1">رجوع</button>
+              </div>
+              <div id="c-saved-addrs-wrap" style="display:flex;flex-direction:column;gap:5px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span class="muted" style="font-weight:700;font-size:.76rem">
+                    <i class="fa-solid fa-bookmark" style="color:var(--teal)"></i> العناوين المحفوظة:
+                  </span>
+                  <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 9px;font-size:.72rem" id="c-save-addr-btn">
+                    <i class="fa-solid fa-plus"></i> حفظ الحالي
+                  </button>
+                </div>
+                <div id="c-saved-addrs-list" class="saved-addrs-row"></div>
               </div>
               <div class="g2">
                 <div class="field"><label>العنوان / الحي</label><input id="c-address" placeholder="مركز الناصرية" /></div>
@@ -520,7 +669,6 @@
                 <div class="muted" style="font-weight:700;margin-bottom:5px">إضافات اختيارية:</div>
                 <div id="c-addons-list" style="display:flex;flex-wrap:wrap;gap:6px"></div>
               </div>
-              <!-- كود الخصم والكوبونات -->
               <div class="field">
                 <label>كود خصم (إن وجد)</label>
                 <div class="coupon-row">
@@ -551,9 +699,7 @@
 
       <!-- Tab 2: Shop -->
       <div id="c-tab-shop" class="tab">
-        <!-- بنرات الإعلانات للمتجر -->
         <div id="shop-banners" class="banner-carousel hidden"></div>
-
         <div class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
           <div>
             <strong style="font-size:1.05rem"><i class="fa-solid fa-store" style="color:var(--teal)"></i> متجر مستلزمات الغاز</strong>
@@ -598,7 +744,6 @@
           <div class="card kpi"><span>البلاغات</span><strong id="cp-stat-tkt" style="color:var(--orange)">0</strong></div>
         </div>
 
-        <!-- عدّاد الولاء في الحساب -->
         <div id="c-loyalty-profile" class="loyalty-bar"></div>
 
         <div class="menu-list">
@@ -649,6 +794,7 @@
     </nav>
   </section>
 
+  <!-- Modal & Toasts -->
   <div id="modal-bg" class="modal-bg hidden">
     <div class="modal">
       <div class="modal-h">
@@ -662,13 +808,16 @@
 
   <script>
     (function () {
+      /* ================= 1. CONFIG & STORAGE ================= */
       const SUPA_BASE = 'https://huggtkhxiitztzisijmb.supabase.co';
       const SUPA_URL = `${SUPA_BASE}/rest/v1/`;
       const PUBLIC_PHOTO_BASE = `${SUPA_BASE}/storage/v1/object/public/driver-photos/`;
       const SUPA_KEY = 'sb_publishable_3Z5-8Sdq2FHTkJBpt0XP7A_MZZi5rUL';
+
       const SESSION_KEY = 'dabbati_customer_session_v1';
       const THEME_KEY = 'dabbati_customer_theme_v1';
       const CART_KEY = 'dabbati_customer_cart_v1';
+      const ADDRS_KEY = 'dabbati_customer_addrs_v1';
       const NASIRIYAH = [31.0439, 46.2573];
       const STOTA_PLACEHOLDER = 'https://placehold.co/120x120/101E35/16A6A1?text=STOTA';
       const PROD_PLACEHOLDER = 'https://placehold.co/320x240/F3F6FA/101E35?text=DABBATI';
@@ -676,7 +825,10 @@
       const memStore = new Map();
       const safeStorage = {
         getItem(k) {
-          try { const v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+          try {
+            const v = window.localStorage.getItem(k);
+            if (v !== null) return v;
+          } catch (e) {}
           return memStore.has(k) ? memStore.get(k) : null;
         },
         setItem(k, v) {
@@ -690,6 +842,7 @@
         },
       };
 
+      /* ================= 2. APP STATE ================= */
       const state = {
         theme: safeStorage.getItem(THEME_KEY) || 'light',
         settings: {
@@ -698,12 +851,15 @@
           coverage_lat: NASIRIYAH[0],
           coverage_lng: NASIRIYAH[1],
           coverage_radius_km: 8,
+          loyalty_enabled: true,
+          loyalty_orders_required: 5,
           telegram_bot_token: '',
           telegram_admin_chat_id: '',
         },
         user: null,
         addons: [],
         shopProducts: [],
+        storeCategories: [],
         banners: [],
         discounts: [],
         appliedDiscount: null,
@@ -719,10 +875,13 @@
         ordFilter: 'active',
         cart: { gasQty: 0, gasAddonIds: [], items: [] },
         prevOrderStatus: new Map(),
+        prevDispatchStage: new Map(),
         prevTicketReplies: new Map(),
         lastDriverPos: new Map(),
         pollTimer: null,
         showZones: true,
+        savedAddresses: [],
+        activeRouteEta: null,
       };
 
       try {
@@ -731,21 +890,50 @@
       } catch (e) {}
       const saveCart = () => safeStorage.setItem(CART_KEY, JSON.stringify(state.cart));
 
-      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      try {
+        const sa = JSON.parse(safeStorage.getItem(ADDRS_KEY) || '[]');
+        if (Array.isArray(sa)) state.savedAddresses = sa;
+      } catch (e) {}
+      const saveAddrs = () => safeStorage.setItem(ADDRS_KEY, JSON.stringify(state.savedAddresses));
+
+      /* ================= 3. HELPERS ================= */
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
       const fmt = (n) => `${Number(n || 0).toLocaleString('en-US')} د.ع`;
-      const stLabel = (s) => ({ pending: 'جاري البحث عن مندوب', accepted: 'تم قبول الطلب', on_the_way: 'في الطريق إليك', delivered: 'تم التسليم', cancelled: 'ملغى', rejected: 'مرفوض' }[s] || s);
-      const stBadge = (s) => s === 'delivered' ? 'b-green' : ['cancelled', 'rejected'].includes(s) ? 'b-red' : s === 'pending' ? 'b-orange' : 'b-teal';
+      const normalizePhone = (p) => String(p || '').trim().replace(/\s+/g, '');
+
+      const stLabel = (s, stage) => {
+        if (s === 'pending' && stage === 'manual_review') return 'المندوبون مشغولون حالياً';
+        return ({
+          pending: 'جاري البحث عن مندوب',
+          accepted: 'تم قبول الطلب',
+          on_the_way: 'في الطريق إليك',
+          delivered: 'تم التسليم',
+          cancelled: 'ملغى',
+          rejected: 'مرفوض',
+        }[s] || s);
+      };
+
+      const stBadge = (s, stage) => (
+        s === 'delivered' ? 'b-green'
+          : ['cancelled', 'rejected'].includes(s) ? 'b-red'
+            : (s === 'pending' && stage === 'manual_review') ? 'b-red'
+              : s === 'pending' ? 'b-orange' : 'b-teal'
+      );
+
       const tktLabel = (s) => ({ open: 'جديد', in_progress: 'قيد المتابعة', resolved: 'تم الحل' }[s] || s);
-      const tktBadge = (s) => s === 'resolved' ? 'b-green' : s === 'in_progress' ? 'b-orange' : 'b-teal';
+      const tktBadge = (s) => (s === 'resolved' ? 'b-green' : s === 'in_progress' ? 'b-orange' : 'b-teal');
 
       function haversineKm(a, b, c, d) {
-        const R = 6371, rad = (x) => x * Math.PI / 180;
-        const dLat = rad(c - a), dLng = rad(d - b);
+        const R = 6371;
+        const rad = (x) => x * Math.PI / 180;
+        const dLat = rad(c - a);
+        const dLng = rad(d - b);
         const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(dLng / 2) ** 2;
         return R * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
       }
 
-      // حساب زاوية الاستدارة بين نقطتين GPS
       function calcBearing(lat1, lng1, lat2, lng2) {
         const rad = (d) => d * Math.PI / 180;
         const deg = (r) => r * 180 / Math.PI;
@@ -765,11 +953,10 @@
       function getPublicDriverPhotoUrl(storedPath) {
         if (!storedPath) return STOTA_PLACEHOLDER;
         if (/^https?:\/\//i.test(storedPath)) return storedPath;
-        const cleanPath = String(storedPath).replace(/^\/+/, '');
-        return `${PUBLIC_PHOTO_BASE}${cleanPath}`;
+        return `${PUBLIC_PHOTO_BASE}${String(storedPath).replace(/^\/+/, '')}`;
       }
 
-      /* ================= DISCOUNTS & LOYALTY HELPERS ================= */
+      /* ================= 4. DISCOUNTS, LOYALTY & BANNERS ================= */
       function getAvailableDiscounts() {
         const now = Date.now();
         return (state.discounts || []).filter((d) => {
@@ -782,9 +969,10 @@
       }
 
       function isLoyaltyFreeDelivery() {
+        if (state.settings.loyalty_enabled === false) return false;
+        const req = Math.max(1, Number(state.settings.loyalty_orders_required ?? 5));
         const doneCount = state.orders.filter((o) => o.status === 'delivered').length;
-        // كل 5 طلبات مكتملة -> الطلب الـ 6 توصيله مجاني
-        return doneCount > 0 && (doneCount % 5 === 0);
+        return doneCount > 0 && (doneCount % req === 0);
       }
 
       function calcDiscountAmount(disc, subtotal, deliveryFee) {
@@ -801,16 +989,18 @@
       }
 
       function renderLoyaltyHtml() {
+        if (state.settings.loyalty_enabled === false) return '';
+        const req = Math.max(1, Number(state.settings.loyalty_orders_required ?? 5));
         const done = state.orders.filter((o) => o.status === 'delivered').length;
-        const mod = done % 5;
+        const mod = done % req;
         const freeNow = done > 0 && mod === 0;
-        const pct = freeNow ? 100 : (mod / 5) * 100;
+        const pct = freeNow ? 100 : (mod / req) * 100;
         const msg = freeNow
           ? `<strong style="color:var(--success)"><i class="fa-solid fa-gift"></i> مبروك! طلبك القادم توصيله مجاني 🎉</strong>`
-          : `<strong><i class="fa-solid fa-gift" style="color:var(--orange)"></i> مكافأة الولاء: باقي ${5 - mod} طلبات على توصيل مجاني</strong>`;
+          : `<strong><i class="fa-solid fa-gift" style="color:var(--orange)"></i> مكافأة الولاء: باقي ${req - mod} طلبات على توصيل مجاني</strong>`;
         return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:.78rem;gap:6px">
           <span>${msg}</span>
-          <span class="badge ${freeNow ? 'b-green' : 'b-orange'}">${freeNow ? '5/5' : `${mod}/5`}</span>
+          <span class="badge ${freeNow ? 'b-green' : 'b-orange'}">${freeNow ? `${req}/${req}` : `${mod}/${req}`}</span>
         </div>
         <div class="loyalty-track"><div class="loyalty-fill" style="width:${pct}%"></div></div>`;
       }
@@ -839,6 +1029,20 @@
         const sHtml = renderBannersHtml('shop');
         if (homeEl) { homeEl.innerHTML = hHtml; homeEl.classList.toggle('hidden', !hHtml); }
         if (shopEl) { shopEl.innerHTML = sHtml; shopEl.classList.toggle('hidden', !sHtml); }
+      }
+
+      /* ================= 5. API, SECURITY & UI FEEDBACK ================= */
+      async function checkCustomerBlocked(phone) {
+        const p = normalizePhone(phone);
+        if (!p) return null;
+        try {
+          const rows = await supaFetch(`blocked_phones?phone=eq.${encodeURIComponent(p)}&select=*`);
+          if (Array.isArray(rows) && rows.length > 0) {
+            const sc = rows[0].scope || 'all';
+            if (sc === 'all' || sc === 'customer') return rows[0];
+          }
+        } catch (e) {}
+        return null;
       }
 
       async function hashPass(text) {
@@ -873,7 +1077,9 @@
         if (!token || !chatId) return;
         try {
           await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text }),
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text }),
           });
         } catch (e) {}
       }
@@ -881,9 +1087,15 @@
       function playChime() {
         try {
           const ctx = new (window.AudioContext || window.webkitAudioContext)();
-          const osc = ctx.createOscillator(), g = ctx.createGain();
-          osc.type = 'sine'; osc.frequency.value = 660; g.gain.value = 0.08;
-          osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.2);
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 660;
+          g.gain.value = 0.08;
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.2);
         } catch (e) {}
       }
 
@@ -893,7 +1105,11 @@
         document.getElementById('inapp-banner-txt').textContent = `${title}: ${body}`;
         bn.classList.remove('hidden');
         setTimeout(() => bn.classList.add('hidden'), 4500);
-        try { if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body }); } catch (e) {}
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, { body });
+          }
+        } catch (e) {}
       }
 
       function toast(msg, type = '') {
@@ -912,42 +1128,108 @@
         document.getElementById('modal-bg').classList.remove('hidden');
         return b;
       }
+
       function closeModal() { document.getElementById('modal-bg').classList.add('hidden'); }
       document.getElementById('modal-close').onclick = closeModal;
 
+      let isSubmittingOrder = false;
+
+      function openNoDriversModal() {
+        const m = openModal('لا يوجد مندوبون متصلون', `
+          <div style="text-align:center;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:10px">
+            <div class="radar-ring warn" style="width:74px;height:74px;font-size:1.8rem">
+              <i class="fa-solid fa-motorcycle"></i>
+            </div>
+            <strong style="font-size:1.05rem">للأسف لا يوجد مندوبون متصلون حالياً</strong>
+            <p class="muted" style="line-height:1.7;max-width:310px">
+              جميع الستوتات خارج الخدمة في الوقت الحالي. يرجى المحاولة بعد قليل أو تحديث حالة المندوبين.
+            </p>
+            <div style="display:flex;gap:8px;width:100%;margin-top:4px">
+              <button type="button" class="btn btn-teal btn-block" id="nd-retry"><i class="fa-solid fa-rotate"></i> تحديث الآن</button>
+              <button type="button" class="btn btn-ghost btn-block" id="nd-close">حسناً</button>
+            </div>
+          </div>
+        `);
+        m.querySelector('#nd-close').onclick = closeModal;
+        m.querySelector('#nd-retry').onclick = async () => {
+          closeModal();
+          await syncLive();
+          toast(
+            state.liveDrivers.length > 0
+              ? `ممتاز! يوجد ${state.liveDrivers.length} ستوتة متصلة الآن`
+              : 'لا يزال لا يوجد مندوبون متصلون حالياً',
+            state.liveDrivers.length > 0 ? 'ok' : 'warn'
+          );
+        };
+      }
+
+      async function hasLiveDriversNow(isStoreOrder = false) {
+        try {
+          const drvs = await supaFetch('drivers?approval_status=eq.approved&select=id,is_online,account_disabled,stock_qty,last_seen_at');
+          const now = Date.now();
+          const online = (drvs || []).filter((d) =>
+            d.is_online === true &&
+            !d.account_disabled &&
+            (isStoreOrder || d.stock_qty === undefined || d.stock_qty === null || Number(d.stock_qty) > 0) &&
+            (!d.last_seen_at || (now - new Date(d.last_seen_at).getTime()) < 90000)
+          );
+          return online.length > 0;
+        } catch (e) {
+          return state.liveDrivers.length > 0;
+        }
+      }
+
+      /* ================= 6. THEME & NAVIGATION ================= */
       function applyTheme() {
         document.documentElement.setAttribute('data-theme', state.theme);
-        document.querySelectorAll('[data-theme-btn] i').forEach((i) => { i.className = state.theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon'; });
+        document.querySelectorAll('[data-theme-btn] i').forEach((i) => {
+          i.className = state.theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        });
       }
-      function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; safeStorage.setItem(THEME_KEY, state.theme); applyTheme(); }
-      document.querySelectorAll('[data-theme-btn]').forEach((b) => b.onclick = toggleTheme);
+
+      function toggleTheme() {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        safeStorage.setItem(THEME_KEY, state.theme);
+        applyTheme();
+      }
+
+      document.querySelectorAll('[data-theme-btn]').forEach((b) => { b.onclick = toggleTheme; });
       applyTheme();
 
       function showView(id) {
         document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
         document.getElementById(id).classList.add('active');
-        if (id === 'view-customer') { setTimeout(initCustMap, 120); renderAll(); }
+        if (id === 'view-customer') {
+          setTimeout(initCustMap, 120);
+          renderAll();
+        }
       }
 
-      /* ================= AUTH ================= */
+      /* ================= 7. AUTH FLOW ================= */
       let authMode = 'login';
-      document.querySelectorAll('#ca-seg button').forEach((b) => b.onclick = () => {
-        authMode = b.dataset.m;
-        document.querySelectorAll('#ca-seg button').forEach((x) => x.classList.toggle('active', x === b));
-        document.getElementById('ca-reg-name').classList.toggle('hidden', authMode !== 'register');
-        document.getElementById('ca-reg-extra').classList.toggle('hidden', authMode !== 'register');
-        document.getElementById('ca-submit').innerHTML = authMode === 'register'
-          ? '<i class="fa-solid fa-user-plus"></i> إنشاء حساب جديد'
-          : '<i class="fa-solid fa-right-to-bracket"></i> دخول الزبون';
-        document.getElementById('ca-err').classList.add('hidden');
+
+      document.querySelectorAll('#ca-seg button').forEach((b) => {
+        b.onclick = () => {
+          authMode = b.dataset.m;
+          document.querySelectorAll('#ca-seg button').forEach((x) => x.classList.toggle('active', x === b));
+          document.getElementById('ca-reg-name').classList.toggle('hidden', authMode !== 'register');
+          document.getElementById('ca-reg-extra').classList.toggle('hidden', authMode !== 'register');
+          document.getElementById('ca-submit').innerHTML = authMode === 'register'
+            ? '<i class="fa-solid fa-user-plus"></i> إنشاء حساب جديد'
+            : '<i class="fa-solid fa-right-to-bracket"></i> دخول الزبون';
+          document.getElementById('ca-err').classList.add('hidden');
+        };
       });
 
       document.getElementById('ca-form').onsubmit = async (e) => {
         e.preventDefault();
-        const errEl = document.getElementById('ca-err'); errEl.classList.add('hidden');
-        const phone = document.getElementById('ca-phone').value.trim();
+        const errEl = document.getElementById('ca-err');
+        errEl.classList.add('hidden');
+        const phone = normalizePhone(document.getElementById('ca-phone').value);
         const pass = document.getElementById('ca-pass').value;
         try {
+          const blk = await checkCustomerBlocked(phone);
+          if (blk) throw new Error(`هذا الرقم محظور من استخدام تطبيق الزبون (${blk.reason || 'بقرار من الإدارة'}).`);
           const pHash = await hashPass(pass);
           if (authMode === 'register') {
             const name = document.getElementById('ca-name').value.trim();
@@ -958,16 +1240,27 @@
             if (pass !== pass2) throw new Error('كلمتا المرور غير متطابقتين');
             const ex = await supaFetch(`customers?phone=eq.${encodeURIComponent(phone)}&select=id`);
             if (Array.isArray(ex) && ex.length > 0) throw new Error('هذا الرقم مسجل مسبقاً كزبون.');
-            const res = await supaFetch('customers', { method: 'POST', body: JSON.stringify({ full_name: name, phone, password_hash: pHash, address }) });
-            state.user = res[0]; safeStorage.setItem(SESSION_KEY, state.user.id); toast('تم إنشاء حسابك بنجاح!', 'ok');
+            const res = await supaFetch('customers', {
+              method: 'POST',
+              body: JSON.stringify({ full_name: name, phone, password_hash: pHash, address }),
+            });
+            state.user = res[0];
+            safeStorage.setItem(SESSION_KEY, state.user.id);
+            toast('تم إنشاء حسابك بنجاح!', 'ok');
           } else {
             const rows = await supaFetch(`customers?phone=eq.${encodeURIComponent(phone)}&select=*`);
             if (!Array.isArray(rows) || !rows.length) throw new Error('رقم الهاتف غير مسجل كزبون.');
             if (rows[0].password_hash !== pHash) throw new Error('كلمة المرور غير صحيحة.');
-            state.user = rows[0]; safeStorage.setItem(SESSION_KEY, state.user.id); toast('مرحباً بك في دبّتي', 'ok');
+            state.user = rows[0];
+            safeStorage.setItem(SESSION_KEY, state.user.id);
+            toast('مرحباً بك في دبّتي', 'ok');
           }
           enterApp();
-        } catch (err) { errEl.textContent = err.message; errEl.classList.remove('hidden'); toast(err.message, 'err'); }
+        } catch (err) {
+          errEl.textContent = err.message;
+          errEl.classList.remove('hidden');
+          toast(err.message, 'err');
+        }
       };
 
       function enterApp() {
@@ -981,15 +1274,19 @@
 
       document.getElementById('cp-logout').onclick = () => {
         if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
-        state.user = null; state.orders = []; state.tickets = []; state.appliedDiscount = null;
-        safeStorage.removeItem(SESSION_KEY); showView('view-auth');
+        state.user = null;
+        state.orders = [];
+        state.tickets = [];
+        state.appliedDiscount = null;
+        safeStorage.removeItem(SESSION_KEY);
+        showView('view-auth');
       };
 
-      /* ================= LIVE SYNC ================= */
+      /* ================= 8. LIVE SYNC ================= */
       async function syncLive() {
         if (!state.user) return;
         try {
-          const [sRows, aRows, ords, drvs, tkts, prods, bRows, dRows, meRows] = await Promise.all([
+          const [sRows, aRows, ords, drvs, tkts, prods, bRows, dRows, meRows, scRows] = await Promise.all([
             supaFetch('app_settings?id=eq.1').catch(() => null),
             supaFetch('addons?active=eq.true&order=created_at.asc').catch(() => null),
             supaFetch(`orders?customer_id=eq.${state.user.id}&order=created_at.desc`),
@@ -999,8 +1296,22 @@
             supaFetch('banners?active=eq.true&order=sort_order.asc,created_at.desc').catch(() => []),
             supaFetch('discounts?active=eq.true&order=created_at.desc').catch(() => []),
             supaFetch(`customers?id=eq.${state.user.id}&select=*`).catch(() => null),
+            supaFetch('store_categories?active=eq.true&order=sort_order.asc,created_at.desc').catch(() => []),
           ]);
+
+          if (Array.isArray(scRows)) state.storeCategories = scRows;
           if (meRows && meRows[0]) state.user = meRows[0];
+
+          const liveBlk = await checkCustomerBlocked(state.user.phone);
+          if (liveBlk) {
+            toast(`تم حظر رقمك: ${liveBlk.reason || 'بقرار من الإدارة'}`, 'err');
+            if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+            state.user = null;
+            safeStorage.removeItem(SESSION_KEY);
+            showView('view-auth');
+            return;
+          }
+
           if (sRows && sRows[0]) {
             state.settings = { ...state.settings, ...sRows[0] };
             updateZoneCircleOnMap();
@@ -1012,24 +1323,31 @@
           const newOrders = ords || [];
           newOrders.forEach((o) => {
             const prev = state.prevOrderStatus.get(o.id);
+            const prevStage = state.prevDispatchStage.get(o.id);
             if (prev && prev !== o.status) {
-              pushNotify('تحديث الطلب', `الطلب #${o.order_code || o.id.slice(0, 6)}: ${stLabel(o.status)}`);
+              pushNotify('تحديث الطلب', `الطلب #${o.order_code || o.id.slice(0, 6)}: ${stLabel(o.status, o.dispatch_stage)}`);
               if (o.status === 'delivered' && !o.driver_rating && !o.rating) openRatingModal(o);
+            } else if (o.status === 'pending' && prevStage && prevStage !== 'manual_review' && o.dispatch_stage === 'manual_review') {
+              pushNotify('تنبيه الطلب', `الطلب #${o.order_code || o.id.slice(0, 6)}: المندوبون مشغولون حالياً — يمكنك إعادة البحث أو الإلغاء`);
             }
             state.prevOrderStatus.set(o.id, o.status);
+            state.prevDispatchStage.set(o.id, o.dispatch_stage || '');
           });
           state.orders = newOrders;
 
           const newTkts = tkts || [];
           newTkts.forEach((t) => {
             const prevR = state.prevTicketReplies.get(t.id);
-            if (prevR !== undefined && prevR !== (t.admin_reply || '') && t.admin_reply) pushNotify('رد الدعم الفني', t.admin_reply);
+            if (prevR !== undefined && prevR !== (t.admin_reply || '') && t.admin_reply) {
+              pushNotify('رد الدعم الفني', t.admin_reply);
+            }
             state.prevTicketReplies.set(t.id, t.admin_reply || '');
           });
           state.tickets = newTkts;
 
           if (Array.isArray(prods)) state.shopProducts = prods;
           state.allApprovedDrivers = drvs || [];
+
           const now = Date.now();
           state.liveDrivers = (drvs || []).filter((d) =>
             d.is_online === true &&
@@ -1041,15 +1359,43 @@
         } catch (e) {}
       }
 
-      /* ================= MAP ================= */
-      let map = null, userPin = null, zoneCircle = null, routeLayer = null;
+      async function retryOrderSearch(ord) {
+        if (!ord) return;
+        try {
+          await supaFetch(`orders?id=eq.${ord.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              status: 'pending',
+              dispatch_stage: 'zone_in',
+              dispatch_round: 1,
+              rejected_by: [],
+            }),
+          }).catch(async () => {
+            await supaFetch(`orders?id=eq.${ord.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: 'pending', dispatch_stage: 'all', rejected_by: [] }),
+            });
+          });
+          toast('تمت إعادة إرسال طلبك للبحث عن مندوب متاح!', 'ok');
+          await syncLive();
+        } catch (e) {
+          toast(e.message, 'err');
+        }
+      }
+
+      /* ================= 9. MAP & ROUTING ================= */
+      let map = null;
+      let userPin = null;
+      let zoneCircle = null;
+      let routeLayer = null;
       const stotaMarkers = new Map();
 
       function pinIcon(color, ico) {
         return L.divIcon({
           className: '',
           html: `<div style="width:32px;height:32px;border-radius:50% 50% 50% 0;background:${color};transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3)"><i class="fa-solid ${ico}" style="transform:rotate(45deg);color:#fff;font-size:12px"></i></div>`,
-          iconSize: [32, 32], iconAnchor: [16, 32],
+          iconSize: [32, 32],
+          iconAnchor: [16, 32],
         });
       }
 
@@ -1067,19 +1413,18 @@
               <rect x="2" y="42" width="4" height="11" rx="2" fill="#0F172A"/>
               <rect x="38" y="42" width="4" height="11" rx="2" fill="#0F172A"/>
             </svg></div>`,
-          iconSize: [32, 46], iconAnchor: [16, 23],
+          iconSize: [32, 46],
+          iconAnchor: [16, 23],
         });
       }
 
       function updateZoneCircleOnMap() {
-        if (!map) return;
+        if (!map || !zoneCircle) return;
         const cLat = Number(state.settings.coverage_lat || NASIRIYAH[0]);
         const cLng = Number(state.settings.coverage_lng || NASIRIYAH[1]);
         const radM = Number(state.settings.coverage_radius_km || 8) * 1000;
-        if (zoneCircle) {
-          zoneCircle.setLatLng([cLat, cLng]);
-          zoneCircle.setRadius(radM);
-        }
+        zoneCircle.setLatLng([cLat, cLng]);
+        zoneCircle.setRadius(radM);
       }
 
       function initCustMap() {
@@ -1119,7 +1464,6 @@
       function updateStotaMarkers() {
         if (!map) return;
         const activeOrd = getActiveOrder();
-        // أثناء الطلب النشط بعد الموافقة: نُظهر المندوب المعين بدقة لحظية عالية
         const driversToShow = (activeOrd && activeOrd.driver_id && ['accepted', 'on_the_way'].includes(activeOrd.status))
           ? state.allApprovedDrivers.filter((d) => d.id === activeOrd.driver_id)
           : state.liveDrivers;
@@ -1143,11 +1487,20 @@
             const inner = el ? el.querySelector('.stota-marker') : null;
             if (inner) inner.style.transform = `rotate(${heading}deg)`;
           } else {
-            stotaMarkers.set(d.id, L.marker([lat, lng], { icon: stotaIcon(heading) }).bindTooltip(`${esc(d.full_name)} ⭐ ${Number(d.rating_avg || 5).toFixed(1)}`).addTo(map));
+            stotaMarkers.set(
+              d.id,
+              L.marker([lat, lng], { icon: stotaIcon(heading) })
+                .bindTooltip(`${esc(d.full_name)} ⭐ ${Number(d.rating_avg || 5).toFixed(1)}`)
+                .addTo(map)
+            );
           }
         });
+
         for (const [id, m] of stotaMarkers.entries()) {
-          if (!activeIds.has(id)) { map.removeLayer(m); stotaMarkers.delete(id); }
+          if (!activeIds.has(id)) {
+            map.removeLayer(m);
+            stotaMarkers.delete(id);
+          }
         }
       }
 
@@ -1160,6 +1513,11 @@
           if (rt) {
             if (routeLayer) map.removeLayer(routeLayer);
             routeLayer = L.polyline(rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]), { color: '#16A6A1', weight: 5 }).addTo(map);
+            const km = (Number(rt.distance || 0) / 1000).toFixed(1);
+            const mins = Math.max(1, Math.round(Number(rt.duration || 0) / 60));
+            state.activeRouteEta = { km, mins };
+            const etaEl = document.getElementById('active-eta-txt');
+            if (etaEl) etaEl.innerHTML = `<i class="fa-solid fa-route"></i> يبعد عنك ${km} كم • الوصول المتوقع خلال ${mins} دقيقة`;
           }
         } catch (e) {}
       }
@@ -1174,6 +1532,7 @@
           toast('تم تحديد موقعك عبر GPS', 'ok');
         }, () => toast('يرجى السماح بصلاحية الموقع', 'warn'));
       };
+
       document.getElementById('btn-toggle-zones').onclick = () => {
         state.showZones = !state.showZones;
         if (map && zoneCircle) {
@@ -1182,7 +1541,7 @@
         }
       };
 
-      /* ================= HOME 3-STEP FLOW ================= */
+      /* ================= 10. HOME 3-STEP FLOW ================= */
       const getActiveOrder = () => state.orders.find((o) => ['pending', 'accepted', 'on_the_way'].includes(o.status));
       const getLastDeliveredOrder = () => state.orders.find((o) => o.status === 'delivered' && Number(o.qty || 0) > 0);
 
@@ -1190,15 +1549,15 @@
         const cnt = state.liveDrivers.length;
         const unit = Number(state.settings.cylinder_price || 7000);
         const fee = isLoyaltyFreeDelivery() ? 0 : Number(state.settings.delivery_fee ?? 1000);
+
         document.getElementById('cust-drv-txt').textContent = `${cnt} ستوتة`;
         document.getElementById('cust-drv-dot').classList.toggle('off', cnt === 0);
         document.getElementById('c-s1-stotas').textContent = `${cnt} ستوتة`;
         document.getElementById('c-s1-price').textContent = fmt(unit);
         document.getElementById('c-s1-fee').textContent = fee === 0 ? 'مجاني 🎁' : fmt(fee);
 
-        const loyaltyHtml = renderLoyaltyHtml();
         const lh = document.getElementById('c-loyalty-home');
-        if (lh) lh.innerHTML = loyaltyHtml;
+        if (lh) lh.innerHTML = renderLoyaltyHtml();
 
         const lastOrd = getLastDeliveredOrder();
         const reBtn = document.getElementById('c-reorder-btn');
@@ -1209,41 +1568,72 @@
           }
         }
 
+        const offAlert = document.getElementById('c-offline-alert');
+        if (offAlert) offAlert.classList.toggle('hidden', cnt > 0);
+
         const active = getActiveOrder();
         document.getElementById('c-ord-badge').classList.toggle('hidden', !active);
-        const s1 = document.getElementById('c-step-1'), s2 = document.getElementById('c-step-2'), s3 = document.getElementById('c-step-3');
+        const s1 = document.getElementById('c-step-1');
+        const s2 = document.getElementById('c-step-2');
+        const s3 = document.getElementById('c-step-3');
 
         if (active) {
           state.custStep = 3;
           s1.classList.add('hidden');
           s2.classList.add('hidden');
           s3.classList.remove('hidden');
+
           const idx = active.status === 'pending' ? 0 : active.status === 'accepted' ? 1 : active.status === 'on_the_way' ? 2 : 3;
           const drvObj = state.allApprovedDrivers.find((d) => d.id === active.driver_id) || state.liveDrivers.find((d) => d.id === active.driver_id);
           const photoUrl = getPublicDriverPhotoUrl(drvObj?.stota_photo_url || '');
           const drvRating = Number(drvObj?.rating_avg || 5).toFixed(1);
           const drvRateCnt = Number(drvObj?.rating_count || 0);
+          const isManualReview = active.status === 'pending' && active.dispatch_stage === 'manual_review';
 
           s3.innerHTML = active.status === 'pending'
-            ? `<div class="radar-box">
-                <div class="radar-ring"><i class="fa-solid fa-fire-flame-simple"></i></div>
-                <strong>جاري البحث عن أقرب ستوتة...</strong>
-                <div class="muted">#${esc(active.order_code || active.id.slice(0, 6))} • ${fmt(active.total_price)}</div>
-                <div style="display:flex;gap:8px;margin-top:6px">
-                  <button type="button" class="btn btn-danger btn-sm" id="s3-cancel">إلغاء الطلب</button>
-                  <button type="button" class="btn btn-ghost btn-sm" id="s3-sup">بلاغ / دعم</button>
-                </div>
-              </div>`
+            ? isManualReview
+              ? `<div class="radar-box">
+                  <div class="radar-ring warn"><i class="fa-solid fa-clock"></i></div>
+                  <strong>المندوبون مشغولون حالياً</strong>
+                  <div class="muted" style="max-width:300px">لم يتم قبول طلبك #${esc(active.order_code || active.id.slice(0, 6))} بعد 3 محاولات. تم إبلاغ الإدارة — يمكنك إعادة البحث الآن أو إلغاء الطلب.</div>
+                  <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center">
+                    <button type="button" class="btn btn-teal btn-sm" id="s3-retry"><i class="fa-solid fa-rotate-right"></i> إعادة البحث</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="s3-cancel">إلغاء الطلب</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="s3-sup">بلاغ / دعم</button>
+                  </div>
+                </div>`
+              : `<div class="radar-box">
+                  <div class="radar-ring"><i class="fa-solid fa-fire-flame-simple"></i></div>
+                  <strong>جاري البحث عن أقرب ستوتة...</strong>
+                  <div class="muted">#${esc(active.order_code || active.id.slice(0, 6))} • ${fmt(active.total_price)}</div>
+                  <div style="display:flex;gap:8px;margin-top:6px">
+                    <button type="button" class="btn btn-danger btn-sm" id="s3-cancel">إلغاء الطلب</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="s3-sup">بلاغ / دعم</button>
+                  </div>
+                </div>`
             : `<div style="display:flex;flex-direction:column;gap:10px">
-                <div class="order-top"><strong>طلب #${esc(active.order_code || active.id.slice(0, 6))}</strong><span class="badge ${stBadge(active.status)}">${stLabel(active.status)}</span></div>
+                <div class="order-top">
+                  <strong>طلب #${esc(active.order_code || active.id.slice(0, 6))}</strong>
+                  <span class="badge ${stBadge(active.status, active.dispatch_stage)}">${stLabel(active.status, active.dispatch_stage)}</span>
+                </div>
                 ${active.transfer_reason ? `<div class="badge b-orange" style="align-self:flex-start"><i class="fa-solid fa-arrows-rotate"></i> تم تحويل الطلب لمندوب أقرب: ${esc(active.transfer_reason)}</div>` : ''}
-                <div class="timeline">${['أُرسل', 'قُبل', 'في الطريق', 'تم التسليم'].map((lb, i) => `<div class="tl-step ${i <= idx ? 'done' : ''}"><div class="tl-dot"><i class="fa-solid ${i <= idx ? 'fa-check' : 'fa-circle'}"></i></div><span>${lb}</span></div>`).join('')}</div>
+                <div class="timeline">
+                  ${['أُرسل', 'قُبل', 'في الطريق', 'تم التسليم'].map((lb, i) => `
+                    <div class="tl-step ${i <= idx ? 'done' : ''}">
+                      <div class="tl-dot"><i class="fa-solid ${i <= idx ? 'fa-check' : 'fa-circle'}"></i></div>
+                      <span>${lb}</span>
+                    </div>`).join('')}
+                </div>
                 <div style="display:flex;gap:10px;align-items:center;background:var(--surface-2);padding:10px;border-radius:14px">
                   <img id="active-stota-img" class="stota-thumb" src="${esc(photoUrl)}" alt="الستوتة" onerror="this.src='${STOTA_PLACEHOLDER}'" />
                   <div class="order-meta" style="flex:1">
                     <span>المندوب: <strong>${esc(active.driver_name || '-')}</strong> <span class="rate-pill"><i class="fa-solid fa-star"></i> ${drvRating}${drvRateCnt ? ` (${drvRateCnt})` : ''}</span></span>
                     <span>الإجمالي: <strong>${fmt(active.total_price)}</strong></span>
-                    <span style="color:var(--teal);font-size:.73rem"><i class="fa-solid fa-satellite-dish"></i> تتبع GPS مباشر نشط الآن</span>
+                    <span id="active-eta-txt" style="color:var(--teal);font-size:.76rem;font-weight:700">
+                      ${state.activeRouteEta
+                        ? `<i class="fa-solid fa-route"></i> يبعد عنك ${state.activeRouteEta.km} كم • الوصول المتوقع خلال ${state.activeRouteEta.mins} دقيقة`
+                        : `<i class="fa-solid fa-satellite-dish"></i> تتبع GPS مباشر نشط الآن`}
+                    </span>
                   </div>
                 </div>
                 <div style="display:flex;gap:7px;flex-wrap:wrap">
@@ -1253,11 +1643,14 @@
                 </div>
               </div>`;
 
+          const retryBtn = s3.querySelector('#s3-retry');
+          if (retryBtn) retryBtn.onclick = () => retryOrderSearch(active);
           s3.querySelector('#s3-cancel').onclick = () => openCancelModal(active);
           s3.querySelector('#s3-sup').onclick = () => openSupportModal(active);
           if (drvObj && map) drawActiveRoute(drvObj, active);
         } else {
           if (routeLayer && map) { map.removeLayer(routeLayer); routeLayer = null; }
+          state.activeRouteEta = null;
           if (state.custStep === 3) state.custStep = 1;
           s3.classList.add('hidden');
           s1.classList.toggle('hidden', state.custStep !== 1);
@@ -1292,36 +1685,135 @@
         document.getElementById('c-tot').textContent = fmt(Math.max(0, sub + fee + addTot - discAmt));
 
         document.getElementById('c-addons-wrap').classList.toggle('hidden', state.addons.length === 0);
-        document.getElementById('c-addons-list').innerHTML = state.addons.map((a) => `<button type="button" class="addon-chip ${state.selectedAddons.includes(a.id) ? 'on' : ''}" data-aid="${esc(a.id)}">${esc(a.name)} (+${Number(a.price).toLocaleString('en-US')})</button>`).join('');
-        document.querySelectorAll('[data-aid]').forEach((btn) => btn.onclick = () => {
-          const id = btn.dataset.aid, i = state.selectedAddons.indexOf(id);
-          if (i === -1) state.selectedAddons.push(id); else state.selectedAddons.splice(i, 1);
-          renderPricing();
+        document.getElementById('c-addons-list').innerHTML = state.addons.map((a) =>
+          `<button type="button" class="addon-chip ${state.selectedAddons.includes(a.id) ? 'on' : ''}" data-aid="${esc(a.id)}">${esc(a.name)} (+${Number(a.price).toLocaleString('en-US')})</button>`
+        ).join('');
+
+        document.querySelectorAll('[data-aid]').forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.dataset.aid;
+            const i = state.selectedAddons.indexOf(id);
+            if (i === -1) state.selectedAddons.push(id);
+            else state.selectedAddons.splice(i, 1);
+            renderPricing();
+          };
         });
 
         const avDiscs = getAvailableDiscounts();
         const pillsEl = document.getElementById('c-discount-pills');
-        pillsEl.innerHTML = avDiscs.map((d) => `<button type="button" class="discount-pill" data-dcode="${esc(d.code)}">${esc(d.code)} • ${discountLabelText(d)}</button>`).join('');
-        pillsEl.querySelectorAll('[data-dcode]').forEach((p) => p.onclick = () => {
-          document.getElementById('c-coupon-in').value = p.dataset.dcode;
-          applyCouponCode(p.dataset.dcode);
+        pillsEl.innerHTML = avDiscs.map((d) =>
+          `<button type="button" class="discount-pill" data-dcode="${esc(d.code)}">${esc(d.code)} • ${discountLabelText(d)}</button>`
+        ).join('');
+        pillsEl.querySelectorAll('[data-dcode]').forEach((p) => {
+          p.onclick = () => {
+            document.getElementById('c-coupon-in').value = p.dataset.dcode;
+            applyCouponCode(p.dataset.dcode);
+          };
         });
+
+        renderSavedAddresses();
+      }
+
+      function renderSavedAddresses() {
+        const listEl = document.getElementById('c-saved-addrs-list');
+        if (!listEl) return;
+        if (!state.savedAddresses.length) {
+          listEl.innerHTML = `<span class="muted" style="font-size:.73rem">لا توجد عناوين محفوظة بعد — اضغط "حفظ الحالي" لإضافة عنوانك.</span>`;
+          return;
+        }
+        listEl.innerHTML = state.savedAddresses.map((a, idx) => `
+          <span class="saved-addr-chip" data-saddr="${idx}">
+            <i class="fa-solid ${a.label === 'البيت' ? 'fa-house' : a.label === 'العمل' ? 'fa-briefcase' : 'fa-location-dot'}" style="color:var(--teal)"></i>
+            <span>${esc(a.label)}</span>
+            <i class="fa-solid fa-xmark" data-deladdr="${idx}" style="color:var(--muted);margin-right:3px;font-size:.7rem" title="حذف"></i>
+          </span>
+        `).join('');
+
+        listEl.querySelectorAll('[data-saddr]').forEach((el) => {
+          el.onclick = (ev) => {
+            if (ev.target && ev.target.dataset.deladdr !== undefined) return;
+            const a = state.savedAddresses[Number(el.dataset.saddr)];
+            if (!a) return;
+            document.getElementById('c-address').value = a.address || '';
+            document.getElementById('c-landmark').value = a.landmark || '';
+            if (a.lat && a.lng) {
+              state.custPos = { lat: Number(a.lat), lng: Number(a.lng) };
+              userPin?.setLatLng([state.custPos.lat, state.custPos.lng]);
+              map?.setView([state.custPos.lat, state.custPos.lng], 15);
+              updateZoneBar();
+            }
+            toast(`تم اختيار عنوان "${a.label}"`, 'ok');
+          };
+        });
+
+        listEl.querySelectorAll('[data-deladdr]').forEach((el) => {
+          el.onclick = (ev) => {
+            ev.stopPropagation();
+            const idx = Number(el.dataset.deladdr);
+            state.savedAddresses.splice(idx, 1);
+            saveAddrs();
+            renderSavedAddresses();
+            toast('تم حذف العنوان المحفوظ', 'warn');
+          };
+        });
+      }
+
+      const saveAddrBtn = document.getElementById('c-save-addr-btn');
+      if (saveAddrBtn) {
+        saveAddrBtn.onclick = () => {
+          const curAddr = document.getElementById('c-address').value.trim() || state.user?.address || 'الناصرية';
+          const curLandmark = document.getElementById('c-landmark').value.trim();
+          const m = openModal('حفظ العنوان الحالي', `
+            <div class="field">
+              <label>تسمية العنوان</label>
+              <div style="display:flex;gap:6px;margin-bottom:4px">
+                <button type="button" class="chip" data-lbl-p="البيت">البيت</button>
+                <button type="button" class="chip" data-lbl-p="العمل">العمل</button>
+                <button type="button" class="chip" data-lbl-p="الأهل">الأهل</button>
+              </div>
+              <input id="sa-label" value="البيت" placeholder="مثال: البيت، العمل، المحل..." />
+            </div>
+            <div class="field"><label>العنوان / الحي</label><input id="sa-addr" value="${esc(curAddr)}" /></div>
+            <div class="field"><label>نقطة دالة (اختياري)</label><input id="sa-lm" value="${esc(curLandmark)}" /></div>
+            <button type="button" class="btn btn-teal btn-block" id="sa-ok"><i class="fa-solid fa-bookmark"></i> حفظ العنوان</button>
+          `);
+          m.querySelectorAll('[data-lbl-p]').forEach((b) => {
+            b.onclick = () => { m.querySelector('#sa-label').value = b.dataset.lblP; };
+          });
+          m.querySelector('#sa-ok').onclick = () => {
+            const label = m.querySelector('#sa-label').value.trim();
+            const address = m.querySelector('#sa-addr').value.trim();
+            const landmark = m.querySelector('#sa-lm').value.trim();
+            if (!label || !address) return toast('أدخل التسمية والعنوان أولاً', 'warn');
+            state.savedAddresses.unshift({ label, address, landmark, lat: state.custPos.lat, lng: state.custPos.lng });
+            if (state.savedAddresses.length > 8) state.savedAddresses.pop();
+            saveAddrs();
+            closeModal();
+            renderSavedAddresses();
+            toast(`تم حفظ عنوان "${label}"`, 'ok');
+          };
+        };
       }
 
       function applyCouponCode(rawCode) {
         const code = String(rawCode || '').trim().toUpperCase();
-        if (!code) { state.appliedDiscount = null; renderPricing(); return toast('تم إزالة كود الخصم', 'warn'); }
+        if (!code) {
+          state.appliedDiscount = null;
+          renderPricing();
+          return toast('تم إزالة كود الخصم', 'warn');
+        }
         const found = getAvailableDiscounts().find((d) => String(d.code).toUpperCase() === code);
         if (!found) return toast('الكود غير صحيح أو منتهي الصلاحية', 'err');
         state.appliedDiscount = found;
         renderPricing();
         toast(`تم تطبيق كود ${found.code}: ${discountLabelText(found)}`, 'ok');
       }
-      document.getElementById('c-coupon-apply').onclick = () => applyCouponCode(document.getElementById('c-coupon-in').value);
 
+      document.getElementById('c-coupon-apply').onclick = () => applyCouponCode(document.getElementById('c-coupon-in').value);
       document.getElementById('c-start-order').onclick = () => { state.custStep = 2; renderHome(); };
       document.getElementById('c-back-s1').onclick = () => { state.custStep = 1; renderHome(); };
       document.getElementById('c-go-shop-cta').onclick = () => switchTab('shop');
+
       document.getElementById('c-reorder-btn').onclick = () => {
         const last = getLastDeliveredOrder();
         if (!last) return;
@@ -1336,35 +1828,70 @@
         renderHome();
         toast('تم تعبئة تفاصيل آخر طلب — راجع وأرسل', 'ok');
       };
+
       document.getElementById('c-minus').onclick = () => { if (state.qty > 1) { state.qty--; renderPricing(); } };
       document.getElementById('c-plus').onclick = () => { if (state.qty < 20) { state.qty++; renderPricing(); } };
+
       document.getElementById('c-add-gas-cart').onclick = () => {
         state.cart.gasQty += state.qty;
         state.cart.gasAddonIds = Array.from(new Set([...(state.cart.gasAddonIds || []), ...state.selectedAddons]));
-        saveCart(); renderCart(); toast(`تمت إضافة ${state.qty} أسطوانة إلى السلة`, 'ok');
+        saveCart();
+        renderCart();
+        toast(`تمت إضافة ${state.qty} أسطوانة إلى السلة`, 'ok');
       };
 
       document.getElementById('c-send-order').onclick = async () => {
-        if (getActiveOrder()) return toast('لديك طلب نشط حالياً. أكمله أو ألغِه أولاً.', 'warn');
-        if (!isInsideCoverage(state.custPos.lat, state.custPos.lng)) {
-          return toast('عذراً! موقعك خارج منطقة التغطية المحددة من الإدارة.', 'err');
-        }
-        const unit = Number(state.settings.cylinder_price || 7000);
-        const freeLoyalty = isLoyaltyFreeDelivery();
-        const fee = freeLoyalty ? 0 : Number(state.settings.delivery_fee ?? 1000);
-        const chosen = state.addons
-          .filter((a) => state.selectedAddons.includes(a.id))
-          .map((a) => ({ id: a.id, name: a.name, price: Number(a.price || 0) }));
-        const addTot = chosen.reduce((s, a) => s + a.price, 0);
-        const discAmt = calcDiscountAmount(state.appliedDiscount, unit * state.qty + addTot, fee);
-        const total = Math.max(0, unit * state.qty + fee + addTot - discAmt);
-        const areaBase = document.getElementById('c-address').value.trim() || state.user.address || 'مركز الناصرية';
-        const landmark = document.getElementById('c-landmark').value.trim();
-        const area = landmark ? `${areaBase} - قرب ${landmark}` : areaBase;
-        const userNote = document.getElementById('c-note').value.trim();
-        const finalNote = [landmark ? `نقطة دالة: ${landmark}` : '', freeLoyalty ? 'مكافأة ولاء: توصيل مجاني' : '', userNote].filter(Boolean).join(' | ');
+        if (isSubmittingOrder) return;
+        const btn = document.getElementById('c-send-order');
+        const origHtml = btn.innerHTML;
+        isSubmittingOrder = true;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري إرسال الطلب...';
+
         try {
-          await supaFetch('orders', {
+          const blkOrd = await checkCustomerBlocked(state.user?.phone);
+          if (blkOrd) {
+            toast(`هذا الرقم محظور من إرسال الطلبات (${blkOrd.reason || 'بقرار من الإدارة'})`, 'err');
+            return;
+          }
+          if (getActiveOrder()) {
+            toast('لديك طلب نشط حالياً. أكمله أو ألغِه أولاً.', 'warn');
+            return;
+          }
+          if (!isInsideCoverage(state.custPos.lat, state.custPos.lng)) {
+            toast('عذراً! موقعك خارج منطقة التغطية المحددة من الإدارة.', 'err');
+            return;
+          }
+
+          const anyOnline = await hasLiveDriversNow();
+          if (!anyOnline) {
+            openNoDriversModal();
+            return;
+          }
+
+          const activeRows = await supaFetch(`orders?customer_id=eq.${state.user.id}&status=in.(pending,accepted,on_the_way)&select=id`);
+          if (Array.isArray(activeRows) && activeRows.length > 0) {
+            toast('لديك طلب نشط مسبقاً قيد المعالجة.', 'warn');
+            await syncLive();
+            return;
+          }
+
+          const unit = Number(state.settings.cylinder_price || 7000);
+          const freeLoyalty = isLoyaltyFreeDelivery();
+          const fee = freeLoyalty ? 0 : Number(state.settings.delivery_fee ?? 1000);
+          const chosen = state.addons
+            .filter((a) => state.selectedAddons.includes(a.id))
+            .map((a) => ({ id: a.id, name: a.name, price: Number(a.price || 0) }));
+          const addTot = chosen.reduce((s, a) => s + a.price, 0);
+          const discAmt = calcDiscountAmount(state.appliedDiscount, unit * state.qty + addTot, fee);
+          const total = Math.max(0, unit * state.qty + fee + addTot - discAmt);
+          const areaBase = document.getElementById('c-address').value.trim() || state.user.address || 'مركز الناصرية';
+          const landmark = document.getElementById('c-landmark').value.trim();
+          const area = landmark ? `${areaBase} - قرب ${landmark}` : areaBase;
+          const userNote = document.getElementById('c-note').value.trim();
+          const finalNote = [landmark ? `نقطة دالة: ${landmark}` : '', freeLoyalty ? 'مكافأة ولاء: توصيل مجاني' : '', userNote].filter(Boolean).join(' | ');
+
+          const created = await supaFetch('orders', {
             method: 'POST',
             body: JSON.stringify({
               customer_id: state.user.id,
@@ -1382,34 +1909,53 @@
               lat: state.custPos.lat,
               lng: state.custPos.lng,
               area_name: area,
+              order_type: 'gas',
+              store_category: null,
+              store_items: [],
               status: 'pending',
               dispatch_stage: 'zone_in',
               dispatch_round: 1,
             }),
           });
+
           if (state.appliedDiscount) {
             await supaFetch(`discounts?id=eq.${state.appliedDiscount.id}`, {
               method: 'PATCH',
               body: JSON.stringify({ used_count: Number(state.appliedDiscount.used_count || 0) + 1 }),
             }).catch(() => {});
           }
-          sendTelegramAlert(`طلب غاز جديد:\nالزبون: ${state.user.full_name}\nالكمية: ${state.qty}\nالخصم: ${fmt(discAmt)}\nالإجمالي: ${fmt(total)}\nالعنوان: ${area}`);
+
+          const ordCode = created?.[0]?.order_code || created?.[0]?.id?.slice(0, 6) || '';
+          sendTelegramAlert(`طلب غاز جديد (V2.4.5):\nالرقم: ${ordCode}\nالزبون: ${state.user.full_name}\nالكمية: ${state.qty}\nالخصم: ${fmt(discAmt)}\nالإجمالي: ${fmt(total)}\nالعنوان: ${area}`);
           state.selectedAddons = [];
           state.appliedDiscount = null;
           document.getElementById('c-coupon-in').value = '';
           document.getElementById('c-landmark').value = '';
           document.getElementById('c-note').value = '';
-          toast('تم إرسال طلبك بنجاح!', 'ok');
+          toast(ordCode ? `تم إرسال طلبك #${ordCode} للمندوبين!` : 'تم إرسال طلبك بنجاح!', 'ok');
           await syncLive();
-        } catch (e) { toast(e.message, 'err'); }
+        } catch (e) {
+          toast(e.message, 'err');
+        } finally {
+          isSubmittingOrder = false;
+          btn.disabled = !isInsideCoverage(state.custPos.lat, state.custPos.lng);
+          btn.innerHTML = origHtml;
+        }
       };
 
-      /* ================= SHOP ================= */
+      /* ================= 11. SHOP ================= */
       function renderShop() {
-        const cats = ['الكل', ...new Set(state.shopProducts.map((p) => p.category).filter(Boolean))];
+        const dbCats = (state.storeCategories || []).map((c) => c.name).filter(Boolean);
+        const prodCats = state.shopProducts.map((p) => p.category).filter(Boolean);
+        const cats = ['الكل', ...new Set([...dbCats, ...prodCats])];
+
         const catsEl = document.getElementById('shop-cats');
-        catsEl.innerHTML = cats.map((c) => `<button type="button" class="chip ${c === state.shopCat ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
-        catsEl.querySelectorAll('.chip').forEach((ch) => ch.onclick = () => { state.shopCat = ch.dataset.cat; renderShop(); });
+        catsEl.innerHTML = cats.map((c) =>
+          `<button type="button" class="chip ${c === state.shopCat ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`
+        ).join('');
+        catsEl.querySelectorAll('.chip').forEach((ch) => {
+          ch.onclick = () => { state.shopCat = ch.dataset.cat; renderShop(); };
+        });
 
         const list = state.shopProducts.filter((p) => state.shopCat === 'الكل' || p.category === state.shopCat);
         const grid = document.getElementById('shop-grid');
@@ -1417,6 +1963,7 @@
           grid.innerHTML = `<div class="card pad muted" style="grid-column:1/-1;text-align:center;padding:28px">لا توجد منتجات متوفرة في هذا القسم حالياً.</div>`;
           return;
         }
+
         grid.innerHTML = list.map((p) => {
           const out = Number(p.stock_qty || 0) <= 0;
           return `<div class="card prod-card">
@@ -1435,32 +1982,48 @@
           </div>`;
         }).join('');
 
-        grid.querySelectorAll('[data-add-p]').forEach((b) => b.onclick = () => {
-          const p = state.shopProducts.find((x) => x.id === b.dataset.addP);
-          if (!p || Number(p.stock_qty) <= 0) return;
-          const ex = state.cart.items.find((i) => i.id === p.id);
-          if (ex) {
-            if (ex.qty >= Number(p.stock_qty)) return toast(`المتوفر فقط ${p.stock_qty}`, 'warn');
-            ex.qty++;
-          } else {
-            state.cart.items.push({ id: p.id, name: p.name, price: Number(p.price), qty: 1, max: Number(p.stock_qty), image_url: p.image_url || PROD_PLACEHOLDER });
-          }
-          saveCart(); renderCart(); toast(`تمت إضافة "${p.name}" إلى السلة`, 'ok');
+        grid.querySelectorAll('[data-add-p]').forEach((b) => {
+          b.onclick = () => {
+            const p = state.shopProducts.find((x) => x.id === b.dataset.addP);
+            if (!p || Number(p.stock_qty) <= 0) return;
+            const ex = state.cart.items.find((i) => i.id === p.id);
+            if (ex) {
+              if (ex.qty >= Number(p.stock_qty)) return toast(`المتوفر فقط ${p.stock_qty}`, 'warn');
+              ex.qty++;
+            } else {
+              state.cart.items.push({
+                id: p.id,
+                name: p.name,
+                price: Number(p.price),
+                qty: 1,
+                max: Number(p.stock_qty),
+                image_url: p.image_url || PROD_PLACEHOLDER,
+              });
+            }
+            saveCart();
+            renderCart();
+            toast(`تمت إضافة "${p.name}" إلى السلة`, 'ok');
+          };
         });
       }
+
       document.getElementById('shop-refresh').onclick = syncLive;
 
-      /* ================= CART ================= */
+      /* ================= 12. CART ================= */
       const cartTotalQty = () => Number(state.cart.gasQty || 0) + state.cart.items.reduce((s, i) => s + Number(i.qty || 0), 0);
+
       function renderCart() {
         const cnt = cartTotalQty();
         const badge = document.getElementById('c-cart-badge');
-        badge.textContent = cnt; badge.classList.toggle('hidden', cnt === 0);
+        badge.textContent = cnt;
+        badge.classList.toggle('hidden', cnt === 0);
+
         const box = document.getElementById('c-cart-box');
         if (!cnt) {
           box.innerHTML = `<div class="card pad muted" style="text-align:center;padding:34px"><i class="fa-solid fa-cart-shopping" style="font-size:2rem;margin-bottom:8px;display:block"></i>السلة فارغة حالياً.</div>`;
           return;
         }
+
         const unit = Number(state.settings.cylinder_price || 7000);
         const freeLoyalty = isLoyaltyFreeDelivery();
         const fee = freeLoyalty ? 0 : Number(state.settings.delivery_fee ?? 1000);
@@ -1481,12 +2044,20 @@
               <div class="muted">${fmt(unit)} × ${gasQty} = <strong>${fmt(gasTot)}</strong></div>
               ${chosenGasAddons.length ? `<div class="muted" style="font-size:.75rem;margin-top:3px">إضافات: ${chosenGasAddons.map((a) => `${esc(a.name)} (+${Number(a.price).toLocaleString('en-US')})`).join('، ')}</div>` : ''}
             </div>
-            <div class="stepper"><button type="button" class="step-btn" id="cg-m">-</button><strong>${gasQty}</strong><button type="button" class="step-btn" id="cg-p">+</button></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="cg-m">-</button>
+              <strong>${gasQty}</strong>
+              <button type="button" class="step-btn" id="cg-p">+</button>
+            </div>
           </div>` : ''}
           ${state.cart.items.map((it) => `<div class="card pad" style="display:flex;gap:10px;align-items:center">
             <img src="${esc(it.image_url || PROD_PLACEHOLDER)}" style="width:52px;height:52px;border-radius:12px;object-fit:cover" onerror="this.src='${PROD_PLACEHOLDER}'" />
             <div style="flex:1;min-width:0"><strong>${esc(it.name)}</strong><div class="muted">${fmt(it.price)}</div></div>
-            <div class="stepper"><button type="button" class="step-btn" data-cm="${esc(it.id)}">-</button><strong>${it.qty}</strong><button type="button" class="step-btn" data-cp="${esc(it.id)}">+</button></div>
+            <div class="stepper">
+              <button type="button" class="step-btn" data-cm="${esc(it.id)}">-</button>
+              <strong>${it.qty}</strong>
+              <button type="button" class="step-btn" data-cp="${esc(it.id)}">+</button>
+            </div>
           </div>`).join('')}
           <div class="card pad">
             <div class="field" style="margin-bottom:10px">
@@ -1495,6 +2066,7 @@
                 <input id="cart-coupon-in" dir="ltr" value="${esc(state.appliedDiscount?.code || '')}" placeholder="مثال: WELCOME" />
                 <button type="button" class="btn btn-teal btn-sm" id="cart-coupon-btn">تطبيق</button>
               </div>
+              <div id="cart-discount-pills" class="discount-pills"></div>
             </div>
             <div class="sum-list" style="border-top:none;padding-top:0">
               <div class="sum-row"><span>الغاز</span><strong>${fmt(gasTot)}</strong></div>
@@ -1514,25 +2086,66 @@
           applyCouponCode(box.querySelector('#cart-coupon-in').value);
           renderCart();
         };
-        const gm = box.querySelector('#cg-m'), gp = box.querySelector('#cg-p');
-        if (gm) gm.onclick = () => { state.cart.gasQty = Math.max(0, state.cart.gasQty - 1); if (state.cart.gasQty === 0) state.cart.gasAddonIds = []; saveCart(); renderCart(); };
+
+        const avCartDiscs = getAvailableDiscounts();
+        const cartPillsEl = box.querySelector('#cart-discount-pills');
+        if (cartPillsEl) {
+          cartPillsEl.innerHTML = avCartDiscs.map((d) =>
+            `<button type="button" class="discount-pill" data-cdcode="${esc(d.code)}">${esc(d.code)} • ${discountLabelText(d)}</button>`
+          ).join('');
+          cartPillsEl.querySelectorAll('[data-cdcode]').forEach((p) => {
+            p.onclick = () => {
+              box.querySelector('#cart-coupon-in').value = p.dataset.cdcode;
+              applyCouponCode(p.dataset.cdcode);
+              renderCart();
+            };
+          });
+        }
+
+        const gm = box.querySelector('#cg-m');
+        const gp = box.querySelector('#cg-p');
+        if (gm) gm.onclick = () => {
+          state.cart.gasQty = Math.max(0, state.cart.gasQty - 1);
+          if (state.cart.gasQty === 0) state.cart.gasAddonIds = [];
+          saveCart();
+          renderCart();
+        };
         if (gp) gp.onclick = () => { state.cart.gasQty++; saveCart(); renderCart(); };
-        box.querySelectorAll('[data-cm]').forEach((b) => b.onclick = () => {
-          const i = state.cart.items.findIndex((x) => x.id === b.dataset.cm);
-          if (i !== -1) { state.cart.items[i].qty--; if (state.cart.items[i].qty <= 0) state.cart.items.splice(i, 1); saveCart(); renderCart(); }
+
+        box.querySelectorAll('[data-cm]').forEach((b) => {
+          b.onclick = () => {
+            const i = state.cart.items.findIndex((x) => x.id === b.dataset.cm);
+            if (i !== -1) {
+              state.cart.items[i].qty--;
+              if (state.cart.items[i].qty <= 0) state.cart.items.splice(i, 1);
+              saveCart();
+              renderCart();
+            }
+          };
         });
-        box.querySelectorAll('[data-cp]').forEach((b) => b.onclick = () => {
-          const it = state.cart.items.find((x) => x.id === b.dataset.cp);
-          const p = state.shopProducts.find((x) => x.id === b.dataset.cp);
-          const max = p ? Number(p.stock_qty) : (it?.max || 10);
-          if (it && it.qty < max) { it.qty++; saveCart(); renderCart(); } else toast(`المتوفر فقط ${max}`, 'warn');
+
+        box.querySelectorAll('[data-cp]').forEach((b) => {
+          b.onclick = () => {
+            const it = state.cart.items.find((x) => x.id === b.dataset.cp);
+            const p = state.shopProducts.find((x) => x.id === b.dataset.cp);
+            const max = p ? Number(p.stock_qty) : (it?.max || 10);
+            if (it && it.qty < max) { it.qty++; saveCart(); renderCart(); }
+            else toast(`المتوفر فقط ${max}`, 'warn');
+          };
         });
-        box.querySelector('#cart-clr').onclick = () => { state.cart = { gasQty: 0, gasAddonIds: [], items: [] }; saveCart(); renderCart(); };
+
+        box.querySelector('#cart-clr').onclick = () => {
+          state.cart = { gasQty: 0, gasAddonIds: [], items: [] };
+          saveCart();
+          renderCart();
+        };
+
         box.querySelector('#cart-go').onclick = () => {
           if (getActiveOrder()) return toast('لديك طلب نشط حالياً.', 'warn');
           if (!isInsideCoverage(state.custPos.lat, state.custPos.lng)) {
             return toast('عذراً! موقعك على الخريطة خارج منطقة التغطية المحددة من الإدارة.', 'err');
           }
+
           const defaultLandmark = document.getElementById('c-landmark').value.trim();
           const defaultAddr = document.getElementById('c-address').value.trim() || state.user.address || 'مركز الناصرية';
           const m = openModal('تأكيد الطلب', `
@@ -1542,16 +2155,57 @@
             <div class="order-meta"><strong>أجرة التوصيل: ${freeLoyalty ? 'مجاني' : fmt(fee)} • الإجمالي النهائي: ${fmt(grand)}</strong></div>
             <button type="button" class="btn btn-primary btn-block" id="ck-ok">تأكيد وإرسال الطلب</button>
           `);
+
           m.querySelector('#ck-ok').onclick = async () => {
-            if (!isInsideCoverage(state.custPos.lat, state.custPos.lng)) return toast('الموقع خارج منطقة التغطية.', 'err');
-            const addrBase = m.querySelector('#ck-addr').value.trim() || 'مركز الناصرية';
-            const landmark = m.querySelector('#ck-landmark').value.trim();
-            const addr = landmark ? `${addrBase} - قرب ${landmark}` : addrBase;
-            const noteExtra = m.querySelector('#ck-note').value.trim();
-            const shopNote = state.cart.items.map((x) => `${x.name} (×${x.qty})`).join('، ');
-            const shopAddons = state.cart.items.map((x) => ({ id: x.id, name: `${x.name} ×${x.qty}`, price: x.price * x.qty }));
-            const allAddons = [...chosenGasAddons, ...shopAddons];
+            if (isSubmittingOrder) return;
+            const okBtn = m.querySelector('#ck-ok');
+            const origOkHtml = okBtn ? okBtn.innerHTML : '';
+            isSubmittingOrder = true;
+            if (okBtn) {
+              okBtn.disabled = true;
+              okBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري إرسال الطلب...';
+            }
+
             try {
+              const blkCart = await checkCustomerBlocked(state.user?.phone);
+              if (blkCart) return toast(`هذا الرقم محظور من إرسال الطلبات (${blkCart.reason || 'بقرار من الإدارة'})`, 'err');
+              if (!isInsideCoverage(state.custPos.lat, state.custPos.lng)) return toast('الموقع خارج منطقة التغطية.', 'err');
+
+              const addrBase = m.querySelector('#ck-addr').value.trim() || 'مركز الناصرية';
+              const landmark = m.querySelector('#ck-landmark').value.trim();
+              const addr = landmark ? `${addrBase} - قرب ${landmark}` : addrBase;
+              const noteExtra = m.querySelector('#ck-note').value.trim();
+              const shopNote = state.cart.items.map((x) => `${x.name} (×${x.qty})`).join('، ');
+              const shopAddons = state.cart.items.map((x) => ({ id: x.id, name: `${x.name} ×${x.qty}`, price: x.price * x.qty }));
+              const allAddons = [...chosenGasAddons, ...shopAddons];
+              const storeItemsPayload = state.cart.items.map((x) => {
+                const prod = state.shopProducts.find((p) => p.id === x.id);
+                return {
+                  id: x.id,
+                  name: x.name,
+                  price: Number(x.price),
+                  qty: Number(x.qty),
+                  category: prod?.category || 'all',
+                };
+              });
+
+              const isStoreOrder = gasQty === 0 && storeItemsPayload.length > 0;
+              const firstCategory = storeItemsPayload[0]?.category || null;
+              const anyOnline = await hasLiveDriversNow(isStoreOrder);
+              if (!anyOnline) {
+                closeModal();
+                openNoDriversModal();
+                return;
+              }
+
+              const activeRows = await supaFetch(`orders?customer_id=eq.${state.user.id}&status=in.(pending,accepted,on_the_way)&select=id`);
+              if (Array.isArray(activeRows) && activeRows.length > 0) {
+                toast('لديك طلب نشط مسبقاً قيد المعالجة.', 'warn');
+                closeModal();
+                await syncLive();
+                return;
+              }
+
               await supaFetch('orders', {
                 method: 'POST',
                 body: JSON.stringify({
@@ -1570,31 +2224,54 @@
                   lat: state.custPos.lat,
                   lng: state.custPos.lng,
                   area_name: addr,
+                  order_type: isStoreOrder ? 'store' : 'gas',
+                  store_category: isStoreOrder ? firstCategory : null,
+                  store_items: storeItemsPayload,
                   status: 'pending',
-                  dispatch_stage: 'zone_in',
+                  dispatch_stage: isStoreOrder ? 'all' : 'zone_in',
                   dispatch_round: 1,
                 }),
               });
+
               if (state.appliedDiscount) {
                 await supaFetch(`discounts?id=eq.${state.appliedDiscount.id}`, {
                   method: 'PATCH',
                   body: JSON.stringify({ used_count: Number(state.appliedDiscount.used_count || 0) + 1 }),
                 }).catch(() => {});
               }
+
               for (const it of state.cart.items) {
                 const p = state.shopProducts.find((x) => x.id === it.id);
-                if (p) await supaFetch(`shop_products?id=eq.${p.id}`, { method: 'PATCH', body: JSON.stringify({ stock_qty: Math.max(0, Number(p.stock_qty || 0) - it.qty) }) }).catch(() => {});
+                if (p) {
+                  await supaFetch(`shop_products?id=eq.${p.id}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ stock_qty: Math.max(0, Number(p.stock_qty || 0) - it.qty) }),
+                  }).catch(() => {});
+                }
               }
-              sendTelegramAlert(`طلب جديد (السلة):\nالزبون: ${state.user.full_name}\nأسطوانات: ${gasQty}\nالخصم: ${fmt(discAmt)}\nالإجمالي: ${fmt(grand)}\nالعنوان: ${addr}`);
+
+              sendTelegramAlert(`طلب جديد (السلة - V2.4.5):\nالزبون: ${state.user.full_name}\nأسطوانات: ${gasQty}\nالخصم: ${fmt(discAmt)}\nالإجمالي: ${fmt(grand)}\nالعنوان: ${addr}`);
               state.cart = { gasQty: 0, gasAddonIds: [], items: [] };
               state.appliedDiscount = null;
-              saveCart(); closeModal(); toast('تم إرسال الطلب بنجاح!', 'ok'); await syncLive(); switchTab('orders');
-            } catch (e) { toast(e.message, 'err'); }
+              saveCart();
+              closeModal();
+              toast('تم إرسال الطلب بنجاح!', 'ok');
+              await syncLive();
+              switchTab('orders');
+            } catch (e) {
+              toast(e.message, 'err');
+            } finally {
+              isSubmittingOrder = false;
+              if (okBtn) {
+                okBtn.disabled = false;
+                okBtn.innerHTML = origOkHtml;
+              }
+            }
           };
         };
       }
 
-      /* ================= ORDERS, REAL RATING & CANCEL ================= */
+      /* ================= 13. ORDERS, RATING & CANCEL ================= */
       function openCancelModal(ord) {
         const m = openModal('سبب إلغاء الطلب', `
           <select id="cr-sel"><option>تأخر المندوب</option><option>تغيّر الموعد</option><option>خطأ في الكمية أو العنوان</option></select>
@@ -1602,9 +2279,30 @@
         `);
         m.querySelector('#cr-ok').onclick = async () => {
           try {
-            await supaFetch(`orders?id=eq.${ord.id}`, { method: 'PATCH', body: JSON.stringify({ status: 'cancelled', cancel_reason: m.querySelector('#cr-sel').value }) });
-            closeModal(); toast('تم إلغاء الطلب', 'warn'); syncLive();
-          } catch (e) { toast(e.message, 'err'); }
+            await supaFetch(`orders?id=eq.${ord.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ status: 'cancelled', cancel_reason: m.querySelector('#cr-sel').value }),
+            });
+            if (Array.isArray(ord.store_items) && ord.store_items.length > 0) {
+              for (const it of ord.store_items) {
+                try {
+                  const pRows = await supaFetch(`shop_products?id=eq.${it.id}&select=id,stock_qty`);
+                  if (pRows && pRows[0]) {
+                    const restored = Number(pRows[0].stock_qty || 0) + Number(it.qty || 0);
+                    await supaFetch(`shop_products?id=eq.${it.id}`, {
+                      method: 'PATCH',
+                      body: JSON.stringify({ stock_qty: restored }),
+                    });
+                  }
+                } catch (err) {}
+              }
+            }
+            closeModal();
+            toast('تم إلغاء الطلب وإعادة كميات المتجر للمخزون', 'warn');
+            syncLive();
+          } catch (e) {
+            toast(e.message, 'err');
+          }
         };
       }
 
@@ -1616,9 +2314,11 @@
           <textarea id="r-note" rows="2" placeholder="اكتب ملاحظتك عن المندوب والخدمة..."></textarea>
           <button type="button" class="btn btn-teal btn-block" id="r-ok">إرسال التقييم</button>
         `);
-        m.querySelectorAll('#sp i').forEach((s) => s.onclick = () => {
-          stars = Number(s.dataset.s);
-          m.querySelectorAll('#sp i').forEach((x) => x.classList.toggle('on', Number(x.dataset.s) <= stars));
+        m.querySelectorAll('#sp i').forEach((s) => {
+          s.onclick = () => {
+            stars = Number(s.dataset.s);
+            m.querySelectorAll('#sp i').forEach((x) => x.classList.toggle('on', Number(x.dataset.s) <= stars));
+          };
         });
         m.querySelector('#r-ok').onclick = async () => {
           try {
@@ -1626,7 +2326,6 @@
               method: 'PATCH',
               body: JSON.stringify({ driver_rating: stars, rating_note: m.querySelector('#r-note').value.trim() }),
             });
-            // تحديث المتوسط الحقيقي في جدول drivers
             if (ord.driver_id) {
               const drvRows = await supaFetch(`drivers?id=eq.${ord.driver_id}&select=rating_avg,rating_count`).catch(() => []);
               if (drvRows && drvRows[0]) {
@@ -1640,8 +2339,12 @@
                 }).catch(() => {});
               }
             }
-            closeModal(); toast(`شكراً! تم تسجيل تقييمك الحقيقي (${stars} نجوم)`, 'ok'); syncLive();
-          } catch (e) { toast(e.message, 'err'); }
+            closeModal();
+            toast(`شكراً! تم تسجيل تقييمك الحقيقي (${stars} نجوم)`, 'ok');
+            syncLive();
+          } catch (e) {
+            toast(e.message, 'err');
+          }
         };
       }
 
@@ -1656,30 +2359,45 @@
           box.innerHTML = `<div class="card pad muted" style="text-align:center;padding:24px">لا توجد طلبات في هذا القسم حالياً.</div>`;
           return;
         }
-        box.innerHTML = list.map((o) => `<div class="card order-card">
-          <div class="order-top"><strong>طلب #${esc(o.order_code || o.id.slice(0, 6))}</strong><span class="badge ${stBadge(o.status)}">${stLabel(o.status)}</span></div>
-          <div class="order-meta">
-            <span>الكمية: ${o.qty} • التوصيل: ${fmt(o.delivery_fee || 0)}${Number(o.discount_amount || 0) > 0 ? ` • خصم: -${fmt(o.discount_amount)}` : ''} • الإجمالي: <strong>${fmt(o.total_price)}</strong></span>
-            <span>العنوان: ${esc(o.area_name || 'الناصرية')}</span>
-            ${o.driver_rating ? `<span class="rate-pill" style="align-self:flex-start"><i class="fa-solid fa-star"></i> تقييمك: ${o.driver_rating}/5</span>` : ''}
-            ${o.note ? `<span>ملاحظة: ${esc(o.note)}</span>` : ''}
-          </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap">
-            ${['pending', 'accepted', 'on_the_way'].includes(o.status) ? `<button type="button" class="btn btn-danger btn-sm" data-cancel="${esc(o.id)}">إلغاء</button>` : ''}
-            ${o.status === 'delivered' && !o.driver_rating && !o.rating ? `<button type="button" class="btn btn-orange btn-sm" data-rate="${esc(o.id)}"><i class="fa-solid fa-star"></i> تقييم المندوب</button>` : ''}
-            <button type="button" class="btn btn-ghost btn-sm" data-sup="${esc(o.id)}"><i class="fa-solid fa-headset"></i> بلاغ / دعم</button>
-          </div>
-        </div>`).join('');
-        box.querySelectorAll('[data-cancel]').forEach((b) => b.onclick = () => openCancelModal(state.orders.find((x) => x.id === b.dataset.cancel)));
-        box.querySelectorAll('[data-rate]').forEach((b) => b.onclick = () => openRatingModal(state.orders.find((x) => x.id === b.dataset.rate)));
-        box.querySelectorAll('[data-sup]').forEach((b) => b.onclick = () => openSupportModal(state.orders.find((x) => x.id === b.dataset.sup)));
+        box.innerHTML = list.map((o) => {
+          const isManual = o.status === 'pending' && o.dispatch_stage === 'manual_review';
+          return `<div class="card order-card">
+            <div class="order-top">
+              <strong>طلب #${esc(o.order_code || o.id.slice(0, 6))}</strong>
+              <span class="badge ${stBadge(o.status, o.dispatch_stage)}">${stLabel(o.status, o.dispatch_stage)}</span>
+            </div>
+            <div class="order-meta">
+              <span>الكمية: ${o.qty} • التوصيل: ${fmt(o.delivery_fee || 0)}${Number(o.discount_amount || 0) > 0 ? ` • خصم: -${fmt(o.discount_amount)}` : ''} • الإجمالي: <strong>${fmt(o.total_price)}</strong></span>
+              <span>العنوان: ${esc(o.area_name || 'الناصرية')}</span>
+              ${isManual ? `<span style="color:var(--danger);font-weight:700"><i class="fa-solid fa-circle-exclamation"></i> لم يُقبل بعد 3 محاولات — يمكنك إعادة البحث أو الإلغاء.</span>` : ''}
+              ${o.driver_rating ? `<span class="rate-pill" style="align-self:flex-start"><i class="fa-solid fa-star"></i> تقييمك: ${o.driver_rating}/5</span>` : ''}
+              ${o.note ? `<span>ملاحظة: ${esc(o.note)}</span>` : ''}
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              ${isManual ? `<button type="button" class="btn btn-teal btn-sm" data-retry="${esc(o.id)}"><i class="fa-solid fa-rotate-right"></i> إعادة البحث</button>` : ''}
+              ${['pending', 'accepted', 'on_the_way'].includes(o.status) ? `<button type="button" class="btn btn-danger btn-sm" data-cancel="${esc(o.id)}">إلغاء</button>` : ''}
+              ${o.status === 'delivered' && !o.driver_rating && !o.rating ? `<button type="button" class="btn btn-orange btn-sm" data-rate="${esc(o.id)}"><i class="fa-solid fa-star"></i> تقييم المندوب</button>` : ''}
+              <button type="button" class="btn btn-ghost btn-sm" data-sup="${esc(o.id)}"><i class="fa-solid fa-headset"></i> بلاغ / دعم</button>
+            </div>
+          </div>`;
+        }).join('');
+
+        box.querySelectorAll('[data-retry]').forEach((b) => { b.onclick = () => retryOrderSearch(state.orders.find((x) => x.id === b.dataset.retry)); });
+        box.querySelectorAll('[data-cancel]').forEach((b) => { b.onclick = () => openCancelModal(state.orders.find((x) => x.id === b.dataset.cancel)); });
+        box.querySelectorAll('[data-rate]').forEach((b) => { b.onclick = () => openRatingModal(state.orders.find((x) => x.id === b.dataset.rate)); });
+        box.querySelectorAll('[data-sup]').forEach((b) => { b.onclick = () => openSupportModal(state.orders.find((x) => x.id === b.dataset.sup)); });
       }
-      document.querySelectorAll('#c-ord-seg button').forEach((b) => b.onclick = () => {
-        document.querySelectorAll('#c-ord-seg button').forEach((x) => x.classList.remove('active'));
-        b.classList.add('active'); state.ordFilter = b.dataset.f; renderOrders();
+
+      document.querySelectorAll('#c-ord-seg button').forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll('#c-ord-seg button').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          state.ordFilter = b.dataset.f;
+          renderOrders();
+        };
       });
 
-      /* ================= PROFILE & SUPPORT ================= */
+      /* ================= 14. PROFILE & SUPPORT ================= */
       function renderProfile() {
         if (!state.user) return;
         document.getElementById('cp-name').textContent = state.user.full_name;
@@ -1709,11 +2427,19 @@
           const address = m.querySelector('#ep-addr').value.trim();
           if (full_name.length < 2) return toast('الاسم غير صالح', 'warn');
           try {
-            await supaFetch(`customers?id=eq.${state.user.id}`, { method: 'PATCH', body: JSON.stringify({ full_name, address }) });
-            state.user.full_name = full_name; state.user.address = address;
+            await supaFetch(`customers?id=eq.${state.user.id}`, {
+              method: 'PATCH',
+              body: JSON.stringify({ full_name, address }),
+            });
+            state.user.full_name = full_name;
+            state.user.address = address;
             document.getElementById('cust-top-name').textContent = full_name;
-            closeModal(); renderProfile(); toast('تم حفظ التعديلات', 'ok');
-          } catch (e) { toast(e.message, 'err'); }
+            closeModal();
+            renderProfile();
+            toast('تم حفظ التعديلات', 'ok');
+          } catch (e) {
+            toast(e.message, 'err');
+          }
         };
       };
 
@@ -1722,16 +2448,23 @@
           const p = await Notification.requestPermission();
           toast(p === 'granted' ? 'تم تفعيل الإشعارات' : 'تم رفض صلاحية الإشعارات', p === 'granted' ? 'ok' : 'warn');
           renderProfile();
-        } else toast('المتصفح لا يدعم الإشعارات', 'warn');
+        } else {
+          toast('المتصفح لا يدعم الإشعارات', 'warn');
+        }
       };
       document.getElementById('cust-notif-btn').onclick = reqNotif;
       document.getElementById('m-toggle-notif').onclick = reqNotif;
 
       function openSupportModal(order = null) {
         const listHtml = state.tickets.length ? state.tickets.map((t) => `<div class="card pad" style="background:var(--surface-2);box-shadow:none">
-          <div class="order-top"><strong>${esc(t.category)} ${t.order_code ? `(#${esc(t.order_code)})` : ''}</strong><span class="badge ${tktBadge(t.status)}">${tktLabel(t.status)}</span></div>
+          <div class="order-top">
+            <strong>${esc(t.category)} ${t.order_code ? `(#${esc(t.order_code)})` : ''}</strong>
+            <span class="badge ${tktBadge(t.status)}">${tktLabel(t.status)}</span>
+          </div>
           ${t.message ? `<div class="muted">${esc(t.message)}</div>` : ''}
-          ${t.admin_reply ? `<div style="margin-top:6px;background:rgba(22,166,161,.12);padding:7px 10px;border-radius:10px;font-size:.8rem"><strong>رد الإدارة:</strong> ${esc(t.admin_reply)}</div>` : `<div class="muted" style="font-size:.73rem;margin-top:4px">بانتظار رد الدعم الفني...</div>`}
+          ${t.admin_reply
+            ? `<div style="margin-top:6px;background:rgba(22,166,161,.12);padding:7px 10px;border-radius:10px;font-size:.8rem"><strong>رد الإدارة:</strong> ${esc(t.admin_reply)}</div>`
+            : `<div class="muted" style="font-size:.73rem;margin-top:4px">بانتظار رد الدعم الفني...</div>`}
         </div>`).join('') : `<div class="muted" style="text-align:center;padding:8px">لا توجد تذاكر سابقة.</div>`;
 
         const m = openModal('الدعم الفني 24/7', `
@@ -1744,6 +2477,7 @@
           <strong style="font-size:.9rem">تذاكرك السابقة (${state.tickets.length})</strong>
           <div style="display:flex;flex-direction:column;gap:8px">${listHtml}</div>
         `);
+
         m.querySelector('#tkt-send').onclick = async () => {
           const message = m.querySelector('#tkt-msg').value.trim();
           if (!message) return toast('اكتب تفاصيل المشكلة أولاً', 'warn');
@@ -1762,17 +2496,30 @@
                 status: 'open',
               }),
             });
-            closeModal(); toast('تم إرسال بلاغك للدعم الفني 24/7', 'ok'); syncLive();
-          } catch (e) { toast(e.message, 'err'); }
+            closeModal();
+            toast('تم إرسال بلاغك للدعم الفني 24/7', 'ok');
+            syncLive();
+          } catch (e) {
+            toast(e.message, 'err');
+          }
         };
       }
+
       document.getElementById('m-support-247').onclick = () => openSupportModal(getActiveOrder() || state.orders[0] || null);
       document.getElementById('m-about-app').onclick = () => openModal('نبذة عن التطبيق', `
-        <div style="text-align:center"><span class="badge b-teal">دبّتي | DABBATI</span><h3 style="margin-top:6px">الغاز لباب بيتك في الناصرية</h3></div>
+        <div style="text-align:center"><span class="badge b-teal">دبّتي | DABBATI (V2.4.5)</span><h3 style="margin-top:6px">الغاز لباب بيتك في الناصرية</h3></div>
         <p class="muted" style="line-height:1.7">منصة <strong>دبّتي</strong> لطلب أسطوانات الغاز المنزلي ومستلزماتها مع تتبع مباشر للستوتات المتاحة حولك ودعم فني 24/7.</p>
       `);
 
-      function renderAll() { renderBanners(); renderHome(); renderShop(); renderCart(); renderOrders(); renderProfile(); }
+      function renderAll() {
+        renderBanners();
+        renderHome();
+        renderShop();
+        renderCart();
+        renderOrders();
+        renderProfile();
+      }
+
       function switchTab(t) {
         document.querySelectorAll('#view-customer .tab').forEach((x) => x.classList.remove('active'));
         document.getElementById(`c-tab-${t}`).classList.add('active');
@@ -1782,9 +2529,10 @@
         if (t === 'cart') renderCart();
         if (t === 'profile') renderProfile();
       }
-      document.querySelectorAll('#c-nav .nav-btn').forEach((b) => b.onclick = () => switchTab(b.dataset.t));
 
-      /* ================= BOOT ================= */
+      document.querySelectorAll('#c-nav .nav-btn').forEach((b) => { b.onclick = () => switchTab(b.dataset.t); });
+
+      /* ================= 15. BOOT & PWA ================= */
       (async function boot() {
         initPWA();
         try {
@@ -1795,12 +2543,14 @@
         if (savedId) {
           try {
             const rows = await supaFetch(`customers?id=eq.${savedId}&select=*`);
-            if (rows && rows[0]) { state.user = rows[0]; enterApp(); }
+            if (rows && rows[0]) {
+              state.user = rows[0];
+              enterApp();
+            }
           } catch (e) {}
         }
       })();
 
-      /* ================= PWA SETUP (MANIFEST + ICON + INSTALL + UPDATE) ================= */
       let deferredInstallPrompt = null;
 
       function initPWA() {
@@ -1826,7 +2576,8 @@
         img.onload = () => {
           try {
             const c512 = document.createElement('canvas');
-            c512.width = 512; c512.height = 512;
+            c512.width = 512;
+            c512.height = 512;
             c512.getContext('2d').drawImage(img, 0, 0, 512, 512);
             const png512 = c512.toDataURL('image/png');
             if (appleIcon) appleIcon.href = png512;
@@ -1880,18 +2631,21 @@
               const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
               const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
               if (isStandalone) return toast('التطبيق مثبّت بالفعل وتعمل منه الآن!', 'ok');
-              openModal('تثبيت تطبيق دبّتي', isIos
-                ? `<div style="line-height:1.8;font-size:.9rem">
-                    <p>لتثبيت <strong>دبّتي</strong> على الآيفون (Safari):</p>
-                    <p>1. اضغط على زر <strong>المشاركة</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> أسفل الشاشة.</p>
-                    <p>2. اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</p>
-                    <p>3. اضغط <strong>إضافة</strong> وسيظهر شعار دبّتي على شاشتك!</p>
-                   </div>`
-                : `<div style="line-height:1.8;font-size:.9rem">
-                    <p>لتثبيت <strong>دبّتي</strong> على أندرويد:</p>
-                    <p>1. افتح قائمة المتصفح (<strong>⋮</strong>) بالأعلى.</p>
-                    <p>2. اضغط على <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</p>
-                   </div>`);
+              openModal(
+                'تثبيت تطبيق دبّتي',
+                isIos
+                  ? `<div style="line-height:1.8;font-size:.9rem">
+                      <p>لتثبيت <strong>دبّتي</strong> على الآيفون (Safari):</p>
+                      <p>1. اضغط على زر <strong>المشاركة</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> أسفل الشاشة.</p>
+                      <p>2. اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</p>
+                      <p>3. اضغط <strong>إضافة</strong> وسيظهر شعار دبّتي على شاشتك!</p>
+                     </div>`
+                  : `<div style="line-height:1.8;font-size:.9rem">
+                      <p>لتثبيت <strong>دبّتي</strong> على أندرويد:</p>
+                      <p>1. افتح قائمة المتصفح (<strong>⋮</strong>) بالأعلى.</p>
+                      <p>2. اضغط على <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</p>
+                     </div>`
+              );
             }
           };
         }
@@ -1903,7 +2657,14 @@
               if (!nw) return;
               nw.addEventListener('statechange', () => {
                 if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-                  toast('يتوفر تحديث جديد للتطبيق! أعد فتح التطبيق للتطبيق التلقائي.', 'ok');
+                  const ub = document.getElementById('update-banner');
+                  const rb = document.getElementById('btn-reload-app');
+                  if (ub && rb) {
+                    ub.classList.remove('hidden');
+                    rb.onclick = () => window.location.reload();
+                  } else {
+                    toast('يتوفر تحديث جديد للتطبيق! أعد فتح التطبيق للتطبيق التلقائي.', 'ok');
+                  }
                 }
               });
             });
