@@ -451,7 +451,7 @@
     .nav-btn { position: relative; flex: 1; background: none; border: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.69rem; font-weight: 700; cursor: pointer; padding: 4px 0; }
     .nav-btn i { font-size: 1.1rem; }
     .nav-btn.active { color: var(--teal); }
-    .nav-badge { position: absolute; top: 0; left: 22%; min-width: 17px; height: 17px; border-radius: 999px; background: var(--orange); color: #101E35; font-size: 0.64rem; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
+    .nav-badge { position: absolute; top: 4px; left: calc(50% - 20px); min-width: 17px; height: 17px; border-radius: 999px; background: var(--orange); color: #101E35; font-size: 0.64rem; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
 
     .inapp-banner { position: fixed; top: max(10px, var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: 2000; width: min(94vw, 420px); background: var(--navy); color: #fff; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 11px 14px; display: flex; align-items: center; gap: 10px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35); }
     .modal-bg { position: fixed; inset: 0; z-index: 1200; background: rgba(15, 23, 42, 0.58); display: grid; place-items: center; padding: 14px; }
@@ -461,7 +461,7 @@
     .stars { display: flex; justify-content: center; gap: 10px; font-size: 1.9rem; margin: 8px 0; }
     .stars i { cursor: pointer; color: #CBD5E1; }
     .stars i.on { color: var(--orange); }
-    .toasts { position: fixed; bottom: calc(78px + var(--safe-b)); left: 50%; transform: translateX(-50%); z-index: 1500; display: flex; flex-direction: column; gap: 7px; width: min(92vw, 380px); pointer-events: none; }
+    .toasts { position: fixed; bottom: calc(88px + var(--safe-b)); left: 50%; transform: translateX(-50%); z-index: 1500; display: flex; flex-direction: column; gap: 7px; width: min(92vw, 380px); pointer-events: none; }
     .toast { padding: 10px 14px; border-radius: 12px; background: var(--navy); color: #fff; font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow); }
     .toast.ok { background: #047857; }
     .toast.err { background: #B91C1C; }
@@ -1108,7 +1108,7 @@
     }
     .card.pad {
       padding: 13px !important;
-      overflow: hidden;
+      overflow-wrap: break-word;
     }
     input, select, textarea {
       max-width: 100%;
@@ -1264,9 +1264,110 @@
       .v32-cp-name { font-size: 1.38rem; }
     }
 
+
+    /* ================= 13. PLATFORM STATUS & BROADCAST (V3.3) ================= */
+    .platform-lock-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      background: radial-gradient(circle at 50% 18%, rgba(13, 148, 136, 0.22), transparent 55%), rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .platform-lock-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 26px 22px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .platform-lock-ico {
+      width: 72px;
+      height: 72px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      border: 1.5px solid rgba(239, 68, 68, 0.35);
+    }
+    .platform-lock-ico.hours {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--orange-h);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    .admin-broadcast-bar {
+      position: fixed;
+      top: max(12px, var(--safe-t));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9000;
+      width: min(94vw, 460px);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      border: 1.5px solid var(--orange);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .admin-broadcast-bar i.bc-ico {
+      color: var(--orange);
+      font-size: 1.2rem;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .admin-broadcast-bar .bc-txt {
+      flex: 1;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.55;
+      text-align: right;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
+
+  <!-- شاشة إيقاف المنصة / خارج أوقات الدوام -->
+  <div id="platform-lock-overlay" class="platform-lock-overlay hidden">
+    <div class="platform-lock-card">
+      <div id="pl-ico" class="platform-lock-ico"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+      <strong id="pl-title" style="font-size:1.2rem;font-weight:900">المنصة متوقفة مؤقتاً</strong>
+      <p id="pl-msg" class="muted" style="font-size:0.9rem;line-height:1.7;margin:0">جاري عمل صيانة وتحديث تقني، سنعود للعمل قريباً.</p>
+      <div id="pl-hours-pill" class="badge b-orange hidden" style="padding:6px 12px;font-size:0.8rem"></div>
+      <button type="button" class="btn btn-teal btn-block" id="pl-retry-btn" style="margin-top:6px">
+        <i class="fa-solid fa-rotate"></i> التحقق من حالة المنصة الآن
+      </button>
+    </div>
+  </div>
+
+  <!-- شريط تنبيه / إعلان تحديث من الإدارة -->
+  <div id="admin-broadcast-bar" class="admin-broadcast-bar hidden">
+    <i class="fa-solid fa-bullhorn bc-ico"></i>
+    <div class="bc-txt">
+      <strong style="display:block;color:#FDE68A;font-size:0.78rem;margin-bottom:2px">تنبيه من إدارة دبّتي</strong>
+      <span id="admin-broadcast-txt"></span>
+    </div>
+    <button type="button" class="icon-btn" id="admin-broadcast-close" style="width:28px;height:28px;background:rgba(255,255,255,.12);color:#fff;border:none;flex-shrink:0">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
 
   <!-- إشعار داخل التطبيق -->
   <div id="inapp-banner" class="inapp-banner hidden">
@@ -1435,7 +1536,7 @@
             <strong><i class="fa-solid fa-hand-holding-heart" style="color:#FDE68A"></i> مبادرة خدمية مجانية</strong>
             <small>ربط مباشر مع أقرب ستوتة بسعر 7,000 د.ع المعتاد وبدون عمولات مخفية</small>
           </div>
-          <span class="v3-hero-tag"><i class="fa-solid fa-shield-check"></i> موثّق</span>
+          <span class="v3-hero-tag"><i class="fa-solid fa-shield-halved"></i> موثّق</span>
         </div>
         <div id="home-banners" class="banner-carousel hidden"></div>
 
@@ -1761,6 +1862,14 @@
           otp_required: false,
           telegram_bot_username: '',
           otp_worker_url: 'https://odd-tree-4b72.madhady11.workers.dev',
+          platform_paused: false,
+          pause_reason: 'جاري عمل صيانة وتحديث تقني، سنعود للعمل قريباً.',
+          hours_enabled: false,
+          open_hour: 8,
+          close_hour: 23,
+          broadcast_msg: '',
+          broadcast_target: 'all',
+          broadcast_id: '',
         },
         user: null,
         addons: [],
@@ -2039,6 +2148,9 @@
 
       function closeModal() { document.getElementById('modal-bg').classList.add('hidden'); }
       document.getElementById('modal-close').onclick = closeModal;
+      document.getElementById('modal-bg').onclick = (e) => {
+        if (e.target && e.target.id === 'modal-bg') closeModal();
+      };
 
       let isSubmittingOrder = false;
 
@@ -3199,6 +3311,8 @@
       const cartTotalQty = () => Number(state.cart.gasQty || 0) + state.cart.items.reduce((s, i) => s + Number(i.qty || 0), 0);
 
       function renderCart() {
+        const activeCouponEl = document.activeElement;
+        if (activeCouponEl && activeCouponEl.id === 'cart-coupon-in') return;
         const cnt = cartTotalQty();
         const badge = document.getElementById('c-cart-badge');
         badge.textContent = cnt;
@@ -3765,6 +3879,7 @@
         renderCart();
         renderOrders();
         renderProfile();
+        applyPlatformControls();
       }
 
       function switchTab(t) {
@@ -3785,6 +3900,7 @@
         try {
           const s = await supaFetch('app_settings?id=eq.1');
           if (s && s[0]) state.settings = { ...state.settings, ...s[0] };
+          applyPlatformControls();
         } catch (e) {}
         const savedId = safeStorage.getItem(SESSION_KEY);
         if (savedId) {
@@ -3923,9 +4039,11 @@
         if (!orderId) return;
         try {
           const stamp = new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+          const curOrd = state.orders.find((o) => o.id === orderId);
+          const nextNote = [curOrd?.note || '', `[${stamp}] ${msg}`].filter(Boolean).join(' | ');
           await supaFetch(`orders?id=eq.${encodeURIComponent(orderId)}`, {
             method: 'PATCH',
-            body: JSON.stringify({ note: `[${stamp}] ${msg}` }),
+            body: JSON.stringify({ note: nextNote }),
           });
           toast(`تم إرسال للمندوب: "${msg}"`, 'ok');
           syncLive();
@@ -4077,8 +4195,130 @@
         });
       }
 
+
+      /* ================= 17. PLATFORM STATUS, HOURS & BROADCAST SYNC (V3.3) ================= */
+      const SEEN_BC_KEY = 'dabbati_seen_broadcast_id_v1';
+
+      function isWithinWorkingHours() {
+        if (!state.settings.hours_enabled) return true;
+        const openH = Number(state.settings.open_hour ?? 8);
+        const closeH = Number(state.settings.close_hour ?? 23);
+        const curH = new Date().getHours();
+        if (openH === closeH) return true;
+        if (openH < closeH) return curH >= openH && curH < closeH;
+        // دوام ليلي يعبر منتصف الليل (مثلاً من 18 إلى 2)
+        return curH >= openH || curH < closeH;
+      }
+
+      function applyPlatformControls() {
+        const s = state.settings || {};
+        const overlay = document.getElementById('platform-lock-overlay');
+        const icoEl = document.getElementById('pl-ico');
+        const titleEl = document.getElementById('pl-title');
+        const msgEl = document.getElementById('pl-msg');
+        const hoursPill = document.getElementById('pl-hours-pill');
+
+        const paused = s.platform_paused === true || s.platform_paused === 'true';
+        const outsideHours = !isWithinWorkingHours();
+
+        if (overlay) {
+          if (paused) {
+            overlay.classList.remove('hidden');
+            if (icoEl) {
+              icoEl.className = 'platform-lock-ico';
+              icoEl.innerHTML = '<i class="fa-solid fa-screwdriver-wrench"></i>';
+            }
+            if (titleEl) titleEl.textContent = 'المنصة متوقفة مؤقتاً';
+            if (msgEl) msgEl.textContent = s.pause_reason || 'جاري عمل صيانة وتحديث تقني، سنعود للعمل قريباً.';
+            if (hoursPill) hoursPill.classList.add('hidden');
+          } else if (outsideHours) {
+            overlay.classList.remove('hidden');
+            if (icoEl) {
+              icoEl.className = 'platform-lock-ico hours';
+              icoEl.innerHTML = '<i class="fa-solid fa-clock"></i>';
+            }
+            if (titleEl) titleEl.textContent = 'خارج أوقات عمل المنصة';
+            if (msgEl) msgEl.textContent = 'نعتذر، المنصة مغلقة حالياً حسب جدول الدوام اليومي.';
+            if (hoursPill) {
+              hoursPill.classList.remove('hidden');
+              const oh = String(s.open_hour ?? 8).padStart(2, '0');
+              const ch = String(s.close_hour ?? 23).padStart(2, '0');
+              hoursPill.innerHTML = `<i class="fa-solid fa-business-time"></i> أوقات العمل: ${oh}:00 - ${ch}:00`;
+            }
+          } else {
+            overlay.classList.add('hidden');
+          }
+        }
+
+        // فحص إعلان / تنبيه الإدارة للزبائن
+        const bcMsg = String(s.broadcast_msg || '').trim();
+        const bcTarget = String(s.broadcast_target || 'all');
+        const bcId = String(s.broadcast_id || '').trim();
+        const targetsCustomers = (bcTarget === 'all' || bcTarget === 'customers');
+        const bcBar = document.getElementById('admin-broadcast-bar');
+        const bcTxt = document.getElementById('admin-broadcast-txt');
+
+        if (bcBar && bcTxt && bcMsg && targetsCustomers) {
+          const seenId = safeStorage.getItem(SEEN_BC_KEY) || '';
+          const effectiveId = bcId || bcMsg;
+          if (seenId !== effectiveId) {
+            bcTxt.textContent = bcMsg;
+            bcBar.classList.remove('hidden');
+            playChime();
+          }
+        }
+      }
+
+      const bcCloseBtn = document.getElementById('admin-broadcast-close');
+      if (bcCloseBtn) {
+        bcCloseBtn.onclick = () => {
+          const s = state.settings || {};
+          const effectiveId = String(s.broadcast_id || '').trim() || String(s.broadcast_msg || '').trim();
+          if (effectiveId) safeStorage.setItem(SEEN_BC_KEY, effectiveId);
+          document.getElementById('admin-broadcast-bar')?.classList.add('hidden');
+        };
+      }
+
+      const plRetryBtn = document.getElementById('pl-retry-btn');
+      if (plRetryBtn) {
+        plRetryBtn.onclick = async () => {
+          const orig = plRetryBtn.innerHTML;
+          plRetryBtn.disabled = true;
+          plRetryBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق...';
+          try {
+            const sRows = await supaFetch('app_settings?id=eq.1');
+            if (sRows && sRows[0]) state.settings = { ...state.settings, ...sRows[0] };
+            applyPlatformControls();
+            const paused = state.settings.platform_paused === true || state.settings.platform_paused === 'true';
+            if (!paused && isWithinWorkingHours()) {
+              toast('المنصة مفتوحة الآن وتعمل بشكل طبيعي!', 'ok');
+            } else {
+              toast('المنصة لا تزال متوقفة أو خارج أوقات الدوام', 'warn');
+            }
+          } catch (e) {
+            toast('تعذر التحقق من الحالة حالياً', 'err');
+          } finally {
+            plRetryBtn.disabled = false;
+            plRetryBtn.innerHTML = orig;
+          }
+        };
+      }
+
+      // تحديث الحالة تلقائياً كل 5 ثوانٍ حتى لو كان الزبون في شاشة الدخول
+      setInterval(async () => {
+        if (state.user) return; // syncLive يتولى التحديث بعد الدخول
+        try {
+          const sRows = await supaFetch('app_settings?id=eq.1');
+          if (sRows && sRows[0]) {
+            state.settings = { ...state.settings, ...sRows[0] };
+            applyPlatformControls();
+          }
+        } catch (e) {}
+      }, 5000);
+
       initV3ZoneChips();
       initV3ProfileExtras();
+      applyPlatformControls();
 
     })();
   </script>
