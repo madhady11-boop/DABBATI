@@ -134,6 +134,25 @@
 
     .auth-hero-top { position: absolute; top: 14px; left: 14px; z-index: 2; }
     .auth-theme-toggle { width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, 0.12); color: #fff; border: 1px solid rgba(255, 255, 255, 0.22); }
+    .notif-bell-btn { position: relative; }
+    .notif-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #EF4444;
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      border: 2px solid var(--surface);
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+    }
     .auth-logo-ring { display: inline-flex; padding: 8px; border-radius: 26px; background: rgba(22, 166, 161, 0.14); border: 1px solid rgba(94, 234, 212, 0.26); margin-bottom: 6px; }
     .auth-brand { font-size: 1.72rem; font-weight: 800; }
     .auth-brand span { font-size: 0.88rem; color: var(--orange); margin-right: 6px; }
@@ -1340,6 +1359,170 @@
       text-align: right;
       word-break: break-word;
     }
+
+    /* ================= 14. SECTION CLOSED STATES (CLEAN IN-APP UI) ================= */
+    .sec-closed-inline {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 13px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.09) 0%, rgba(245, 158, 11, 0.08) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.26);
+      color: var(--text);
+    }
+    [data-theme="dark"] .sec-closed-inline {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.16) 0%, rgba(245, 158, 11, 0.10) 100%);
+      border-color: rgba(248, 113, 113, 0.34);
+    }
+    .sec-closed-inline .sci-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--danger);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .sec-closed-inline .sci-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .sec-closed-inline .sci-body strong {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--danger);
+    }
+    [data-theme="dark"] .sec-closed-inline .sci-body strong {
+      color: #FCA5A5;
+    }
+    .sec-closed-inline .sci-body span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .sec-closed-card {
+      grid-column: 1 / -1;
+      padding: 36px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      border-radius: 22px;
+      border: 1px dashed rgba(239, 68, 68, 0.32);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .sec-closed-card-ico {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.14) 0%, rgba(245, 158, 11, 0.12) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      color: var(--danger);
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+    }
+    [data-theme="dark"] .sec-closed-card-ico {
+      color: #FCA5A5;
+    }
+    .sec-closed-card strong {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .sec-closed-card p {
+      max-width: 340px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin: 0;
+    }
+    .sec-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.12);
+      color: #B91C1C;
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+    [data-theme="dark"] .sec-status-pill {
+      color: #FCA5A5;
+    }
+    .sec-status-pill::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+
+    /* ================= 15. REFERRAL SYSTEM (V3.3) ================= */
+    .v3-ref-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .v3-ref-btn {
+      margin-top: 0 !important;
+    }
+    .v3-ref-share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 999px;
+      padding: 5px 11px;
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .v3-ref-share-btn:active { transform: scale(0.96); }
+    .v3-ref-redeem-card {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .v3-ref-redeem-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .v3-ref-redeem-row input {
+      flex: 1;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      font-weight: 800;
+      text-align: center;
+    }
+    .v3-ref-done-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: #047857;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    [data-theme="dark"] .v3-ref-done-badge { color: #6EE7B7; }
   </style>
 </head>
 <body>
@@ -1367,6 +1550,21 @@
     <button type="button" class="icon-btn" id="admin-broadcast-close" style="width:28px;height:28px;background:rgba(255,255,255,.12);color:#fff;border:none;flex-shrink:0">
       <i class="fa-solid fa-xmark"></i>
     </button>
+  </div>
+
+  <!-- نافذة الإشعارات والتنبيهات (تُفتح من أيقونة الجرس داخل التطبيق فقط) -->
+  <div id="notif-center-modal" class="modal-bg hidden" style="z-index:9400">
+    <div class="modal" style="max-width:420px">
+      <div class="modal-h">
+        <strong style="display:flex;align-items:center;gap:8px"><i class="fa-solid fa-bell" style="color:var(--orange)"></i> الإشعارات والتنبيهات</strong>
+        <button type="button" class="icon-btn" id="notif-center-close" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-b" style="gap:10px">
+        <div id="notif-center-body" style="display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow-y:auto"></div>
+        <button type="button" class="btn btn-teal btn-sm hidden" id="notif-enable-push-btn"><i class="fa-solid fa-bell"></i> تفعيل إشعارات الجهاز</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="notif-center-ok">إغلاق</button>
+      </div>
+    </div>
   </div>
 
   <!-- إشعار داخل التطبيق -->
@@ -1462,6 +1660,13 @@
                 <input id="ca-addr" placeholder="مثال: حي الحبوبي - شارع النيل" />
               </div>
             </div>
+            <div class="field">
+              <label for="ca-ref-in">رمز الإحالة (اختياري — إذا دعاك صديق)</label>
+              <div class="auth-input-wrap">
+                <i class="fa-solid fa-user-plus auth-input-ico"></i>
+                <input id="ca-ref-in" dir="ltr" placeholder="مثال: DAB-5294" style="text-transform:uppercase;letter-spacing:.6px;font-weight:700" />
+              </div>
+            </div>
           </div>
           <button type="submit" class="btn btn-teal btn-block auth-submit-btn" id="ca-submit">
             <i class="fa-solid fa-right-to-bracket"></i> دخول الزبون
@@ -1523,7 +1728,7 @@
       </div>
       <div class="top-actions">
         <span class="status-pill"><span class="dot" id="cust-drv-dot"></span><span id="cust-drv-txt">0 ستوتة</span></span>
-        <button type="button" class="icon-btn" id="cust-notif-btn" title="تفعيل الإشعارات"><i class="fa-solid fa-bell"></i></button>
+        <button type="button" class="icon-btn notif-bell-btn" id="cust-notif-btn" title="الإشعارات والتنبيهات"><i class="fa-solid fa-bell"></i><span id="cust-notif-badge" class="notif-badge hidden">0</span></button>
         <button type="button" class="icon-btn" data-theme-btn title="تبديل المظهر"><i class="fa-solid fa-moon"></i></button>
       </div>
     </header>
@@ -1566,6 +1771,13 @@
               <div id="c-offline-alert" class="offline-stota-alert hidden">
                 <i class="fa-solid fa-circle-info"></i>
                 <span>لا يوجد مندوبون متصلون حالياً — قد يتعذر إرسال الطلب الآن.</span>
+              </div>
+              <div id="c-gas-closed-notice" class="sec-closed-inline hidden">
+                <div class="sci-ico"><i class="fa-solid fa-fire-flame-simple"></i></div>
+                <div class="sci-body">
+                  <strong>طلب الغاز متوقف مؤقتاً</strong>
+                  <span id="c-gas-closed-msg">هذا القسم مغلق مؤقتاً من الإدارة، سنعود للعمل قريباً.</span>
+                </div>
               </div>
               <div id="c-loyalty-home" class="loyalty-bar"></div>
               <button type="button" class="btn btn-teal btn-block" id="c-start-order">
@@ -1720,14 +1932,37 @@
         <div id="c-loyalty-profile" class="loyalty-bar"></div>
         <div class="v3-qr-card">
           <div style="min-width:0">
-            <strong style="font-size:0.9rem;display:block">شارك رابط / رمز الإحالة</strong>
+            <strong style="font-size:0.92rem;display:block">شارك رابط / رمز الإحالة الخاص بك</strong>
             <small style="opacity:0.86;font-size:0.74rem;display:block;margin-top:2px">شارك دبّتي مع أهلك وجيرانك في الناصرية</small>
-            <button type="button" class="v3-ref-btn" id="v3-copy-ref">
-              <i class="fa-regular fa-copy"></i>
-              <span id="v3-ref-code">DAB-NSR-2026</span>
-            </button>
+            <div class="v3-ref-actions">
+              <button type="button" class="v3-ref-btn" id="v3-copy-ref">
+                <i class="fa-regular fa-copy"></i>
+                <span id="v3-ref-code">DAB-0000</span>
+              </button>
+              <button type="button" class="v3-ref-share-btn" id="v3-share-ref">
+                <i class="fa-solid fa-share-nodes"></i> مشاركة
+              </button>
+            </div>
           </div>
           <div class="v3-qr-box" id="v3-qr-box" title="رمز QR للإحالة"></div>
+        </div>
+
+        <div class="card v3-ref-redeem-card" id="v3-ref-redeem-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <strong style="font-size:0.88rem"><i class="fa-solid fa-ticket" style="color:var(--teal)"></i> هل دعاك زبون آخر؟</strong>
+            <span class="badge b-teal" style="font-size:.66rem">مرة واحدة</span>
+          </div>
+          <div id="v3-ref-form-wrap">
+            <div class="muted" style="font-size:0.75rem;margin-bottom:6px">أدخل رمز الإحالة اللي وصلك من صديقك حتى يتم تسجيل الدعوة باسمه:</div>
+            <div class="v3-ref-redeem-row">
+              <input id="v3-ref-redeem-in" dir="ltr" placeholder="DAB-XXXX" maxlength="16" />
+              <button type="button" class="btn btn-teal btn-sm" id="v3-ref-redeem-btn"><i class="fa-solid fa-check"></i> تأكيد</button>
+            </div>
+          </div>
+          <div id="v3-ref-done-wrap" class="v3-ref-done-badge hidden">
+            <i class="fa-solid fa-circle-check" style="font-size:1.1rem"></i>
+            <span id="v3-ref-done-txt">تم تسجيل دعوتك بنجاح</span>
+          </div>
         </div>
 
 
@@ -1870,6 +2105,9 @@
           broadcast_msg: '',
           broadcast_target: 'all',
           broadcast_id: '',
+          gas_open: true,
+          store_open: true,
+          closed_message: 'هذا القسم مغلق مؤقتاً من الإدارة، سنعود للعمل قريباً.',
         },
         user: null,
         addons: [],
@@ -2072,6 +2310,75 @@
         return 'plain_' + btoa(unescape(encodeURIComponent(text)));
       }
 
+      /* ===== حالة الأقسام (واجهة مدمجة ونازكة بدون شريط معلق) ===== */
+      function applySectionStatus() {
+        const s = state.settings || {};
+        const gasOpen = s.gas_open !== false;
+        const storeOpen = s.store_open !== false;
+        const msg = String(s.closed_message || 'هذا القسم مغلق مؤقتاً من الإدارة، سنعود للعمل قريباً.').trim();
+
+        // إزالة الشريط القديم المعلق إن وجد
+        const legacyBar = document.getElementById('sec-bar');
+        if (legacyBar) legacyBar.remove();
+
+        // قسم الغاز في الرئيسية
+        const gasNotice = document.getElementById('c-gas-closed-notice');
+        const gasMsgEl = document.getElementById('c-gas-closed-msg');
+        if (gasNotice) gasNotice.classList.toggle('hidden', gasOpen);
+        if (gasMsgEl) gasMsgEl.textContent = msg;
+
+        const startBtn = document.getElementById('c-start-order');
+        if (startBtn) {
+          startBtn.disabled = !gasOpen;
+          startBtn.innerHTML = gasOpen
+            ? '<i class="fa-solid fa-fire-flame-simple"></i> اطلب غاز الآن'
+            : '<i class="fa-solid fa-pause"></i> طلب الغاز مغلق مؤقتاً';
+        }
+        const reorderBtn = document.getElementById('c-reorder-btn');
+        if (reorderBtn) reorderBtn.disabled = !gasOpen;
+
+        const shopCta = document.getElementById('c-go-shop-cta');
+        if (shopCta) {
+          shopCta.innerHTML = storeOpen
+            ? '<i class="fa-solid fa-store"></i> تصفح متجر المستلزمات'
+            : '<i class="fa-solid fa-store-slash" style="color:var(--danger)"></i> متجر المستلزمات <span class="badge b-red" style="font-size:.66rem;padding:2px 7px">مغلق مؤقتاً</span>';
+        }
+      }
+
+      async function watchSections() {
+        const rows = await supaFetch('app_settings?id=eq.1').catch(() => null);
+        const s = rows && rows[0];
+        if (!s) return;
+        const changed = (state.settings.gas_open !== s.gas_open) ||
+                        (state.settings.store_open !== s.store_open) ||
+                        (state.settings.closed_message !== s.closed_message);
+        state.settings = { ...state.settings, ...s };
+        applySectionStatus();
+        if (changed) {
+          renderShop();
+          renderCart();
+        }
+      }
+      setTimeout(watchSections, 800);
+      setInterval(() => { if (!document.hidden) watchSections(); }, 15000);
+
+      /* ===== رمز التسليم ===== */
+      async function showCodes() {
+        const id = state.user && state.user.id;
+        const rows = id ? await supaFetch('rpc/get_delivery_codes', { method: 'POST', body: JSON.stringify({ p_customer: String(id) }) }).catch(() => null) : [];
+        if (!rows) return;
+        let box = document.getElementById('code-box');
+        if (!box) {
+          box = document.createElement('div');
+          box.id = 'code-box';
+          box.style.cssText = 'position:fixed;bottom:90px;left:12px;z-index:9998;padding:10px 14px;border-radius:14px;background:#14161F;color:#fff;font-weight:700;pointer-events:none';
+          document.body.appendChild(box);
+        }
+        box.hidden = !rows.length;
+        box.textContent = rows.map((r) => `رمز التسليم ${r.order_code}: ${r.code}`).join(' • ');
+      }
+      setInterval(() => { if (!document.hidden) showCodes(); }, 10000);
+
       async function supaFetch(path, opts = {}) {
         const headers = {
           apikey: SUPA_KEY,
@@ -2180,17 +2487,21 @@
 
       async function hasLiveDriversNow(isStoreOrder = false) {
         try {
-          const drvs = await supaFetch('drivers?approval_status=eq.approved&select=id,is_online,account_disabled,stock_qty,last_seen_at');
+          const drvs = await supaFetch('drivers?approval_status=eq.approved&select=id,is_online,account_disabled,stock_qty,last_seen_at,driver_type');
           const now = Date.now();
-          const online = (drvs || []).filter((d) =>
-            d.is_online === true &&
-            !d.account_disabled &&
-            (isStoreOrder || d.stock_qty === undefined || d.stock_qty === null || Number(d.stock_qty) > 0) &&
-            (!d.last_seen_at || (now - new Date(d.last_seen_at).getTime()) < 90000)
-          );
+          const online = (drvs || []).filter((d) => {
+            const drvIsStore = String(d.driver_type || 'gas').trim().toLowerCase() === 'store';
+            if (isStoreOrder ? !drvIsStore : drvIsStore) return false;
+            return (
+              d.is_online === true &&
+              !d.account_disabled &&
+              (isStoreOrder || d.stock_qty === undefined || d.stock_qty === null || Number(d.stock_qty) > 0) &&
+              (!d.last_seen_at || (now - new Date(d.last_seen_at).getTime()) < 90000)
+            );
+          });
           return online.length > 0;
         } catch (e) {
-          return state.liveDrivers.length > 0;
+          return isStoreOrder ? false : state.liveDrivers.length > 0;
         }
       }
 
@@ -2343,6 +2654,10 @@
 
           state.user = loggedUser;
           safeStorage.setItem(SESSION_KEY, state.user.id);
+          if (isNew) {
+            const regRefVal = (document.getElementById('ca-ref-in')?.value || '').trim();
+            if (regRefVal) await redeemReferralCode(regRefVal, true);
+          }
           toast(isNew ? 'تم إنشاء حسابك بنجاح!' : 'مرحباً بك في دبّتي', 'ok');
           enterApp();
         } catch (err) {
@@ -2492,12 +2807,16 @@
           state.allApprovedDrivers = drvs || [];
 
           const now = Date.now();
-          state.liveDrivers = (drvs || []).filter((d) =>
-            d.is_online === true &&
-            !d.account_disabled &&
-            (d.stock_qty === undefined || d.stock_qty === null || Number(d.stock_qty) > 0) &&
-            (!d.last_seen_at || (now - new Date(d.last_seen_at).getTime()) < 90000)
-          );
+          state.liveDrivers = (drvs || []).filter((d) => {
+            const drvIsStore = String(d.driver_type || 'gas').trim().toLowerCase() === 'store';
+            if (drvIsStore) return false;
+            return (
+              d.is_online === true &&
+              !d.account_disabled &&
+              (d.stock_qty === undefined || d.stock_qty === null || Number(d.stock_qty) > 0) &&
+              (!d.last_seen_at || (now - new Date(d.last_seen_at).getTime()) < 90000)
+            );
+          });
           renderAll();
         } catch (e) {}
       }
@@ -3062,6 +3381,10 @@
             toast(`هذا الرقم محظور من إرسال الطلبات (${blkOrd.reason || 'بقرار من الإدارة'})`, 'err');
             return;
           }
+          if (state.settings.gas_open === false) {
+            toast(state.settings.closed_message || 'طلب الغاز مغلق مؤقتاً من الإدارة.', 'warn');
+            return;
+          }
           if (getActiveGasOrder()) {
             toast('لديك طلب غاز نشط حالياً. أكمله أو ألغِه أولاً (يمكنك الطلب من المتجر بشكل طبيعي).', 'warn');
             return;
@@ -3236,6 +3559,37 @@
         const cats = ['الكل', ...new Set([...dbCats, ...prodCats])];
 
         const catsEl = document.getElementById('shop-cats');
+        const grid = document.getElementById('shop-grid');
+
+        if (state.settings.store_open === false) {
+          const closedMsg = String(state.settings.closed_message || 'المتجر مغلق حالياً من الإدارة، سنعود للعمل قريباً.').trim();
+          catsEl.innerHTML = '';
+          grid.innerHTML = `<div class="sec-closed-card">
+            <div class="sec-closed-card-ico"><i class="fa-solid fa-store-slash"></i></div>
+            <span class="sec-status-pill">مغلق مؤقتاً</span>
+            <strong>المتجر متوقف مؤقتاً</strong>
+            <p>${esc(closedMsg)}</p>
+            <button type="button" class="btn btn-teal btn-sm" id="shop-recheck-btn" style="margin-top:4px">
+              <i class="fa-solid fa-rotate"></i> التحقق من حالة المتجر
+            </button>
+          </div>`;
+          const recheckBtn = grid.querySelector('#shop-recheck-btn');
+          if (recheckBtn) {
+            recheckBtn.onclick = async () => {
+              recheckBtn.disabled = true;
+              recheckBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق...';
+              await watchSections();
+              if (state.settings.store_open !== false) {
+                toast('تم فتح المتجر الآن!', 'ok');
+              } else {
+                toast('المتجر لا يزال مغلقاً مؤقتاً', 'warn');
+              }
+              renderShop();
+            };
+          }
+          return;
+        }
+
         catsEl.innerHTML = cats.map((c) =>
           `<button type="button" class="chip ${c === state.shopCat ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</button>`
         ).join('');
@@ -3249,7 +3603,6 @@
           const qOk = !q || String(p.name || '').toLowerCase().includes(q) || String(p.description || '').toLowerCase().includes(q);
           return catOk && qOk;
         });
-        const grid = document.getElementById('shop-grid');
         if (!list.length) {
           grid.innerHTML = `<div class="card pad muted" style="grid-column:1/-1;text-align:center;padding:28px">لا توجد منتجات متوفرة في هذا القسم حالياً.</div>`;
           return;
@@ -3374,8 +3727,17 @@
               ${discAmt > 0 ? `<div class="sum-row discount"><span>خصم (${esc(state.appliedDiscount?.code)})</span><strong>-${fmt(discAmt)}</strong></div>` : ''}
               <div class="sum-row total"><span>الإجمالي النهائي</span><strong>${fmt(grand)}</strong></div>
             </div>
+            ${((gasQty > 0 && state.settings.gas_open === false) || (state.cart.items.length > 0 && state.settings.store_open === false))
+              ? `<div class="sec-closed-inline" style="margin-top:10px">
+                  <div class="sci-ico"><i class="fa-solid fa-store-slash"></i></div>
+                  <div class="sci-body">
+                    <strong>تعذر إتمام الطلب مؤقتاً</strong>
+                    <span>${esc(state.settings.closed_message || 'أحد الأقسام الموجودة في السلة مغلق مؤقتاً من الإدارة.')}</span>
+                  </div>
+                </div>`
+              : ''}
             <div class="g2" style="margin-top:12px">
-              <button type="button" class="btn btn-primary" id="cart-go"><i class="fa-solid fa-paper-plane"></i> إتمام الطلب</button>
+              <button type="button" class="btn btn-primary" id="cart-go" ${((gasQty > 0 && state.settings.gas_open === false) || (state.cart.items.length > 0 && state.settings.store_open === false)) ? 'disabled' : ''}><i class="fa-solid fa-paper-plane"></i> إتمام الطلب</button>
               <button type="button" class="btn btn-ghost" id="cart-clr">تفريغ السلة</button>
             </div>
           </div>`;
@@ -3756,6 +4118,7 @@
         if (lp) lp.innerHTML = renderLoyaltyHtml();
         const perm = ('Notification' in window) ? Notification.permission : 'denied';
         document.getElementById('m-notif-sub').textContent = perm === 'granted' ? 'الإشعارات مفعّلة بنجاح' : 'اضغط لتفعيل تنبيهات حالة الطلب';
+        renderV3ReferralSection();
       }
 
       document.getElementById('m-edit-profile').onclick = () => {
@@ -3787,6 +4150,19 @@
       };
 
       const reqNotif = async () => {
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        if (isIos && !isStandalone) {
+          openModal('تفعيل إشعارات الآيفون', `
+            <div style="line-height:1.8;font-size:.9rem">
+              <p>على أجهزة <strong>iPhone (iOS 16.4 فما فوق)</strong>، الإشعارات ما توصل إلا إذا أضفت الموقع للشاشة الرئيسية:</p>
+              <p>1. اضغط زر <strong>المشاركة</strong> <i class="fa-solid fa-arrow-up-from-bracket"></i> بأسفل Safari.</p>
+              <p>2. اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</p>
+              <p>3. افتح <strong>دبّتي</strong> من أيقونته على الشاشة الرئيسية وبعدها فعّل الإشعارات.</p>
+            </div>
+          `);
+          return;
+        }
         if ('Notification' in window) {
           const p = await Notification.requestPermission();
           toast(p === 'granted' ? 'تم تفعيل الإشعارات' : 'تم رفض صلاحية الإشعارات', p === 'granted' ? 'ok' : 'warn');
@@ -3795,7 +4171,10 @@
           toast('المتصفح لا يدعم الإشعارات', 'warn');
         }
       };
-      document.getElementById('cust-notif-btn').onclick = reqNotif;
+      document.getElementById('cust-notif-btn').onclick = () => {
+        if (typeof openNotificationsModal === 'function') openNotificationsModal();
+        else reqNotif();
+      };
       document.getElementById('m-toggle-notif').onclick = reqNotif;
 
       function openSupportModal(order = null) {
@@ -3862,6 +4241,7 @@
         renderOrders();
         renderProfile();
         applyPlatformControls();
+        applySectionStatus();
       }
 
       function switchTab(t) {
@@ -4159,17 +4539,157 @@
         box.innerHTML = `<svg width="${total}" height="${total}" viewBox="0 0 ${total} ${total}">${rects}</svg>`;
       }
 
-      function initV3ProfileExtras() {
-        const refBtn = document.getElementById('v3-copy-ref');
+      const REF_LOCAL_KEY = 'dabbati_referred_by_v1';
+
+      function getMyReferralCode() {
+        if (!state.user) return 'DAB-0000';
+        if (state.user.referral_code) return String(state.user.referral_code).toUpperCase();
+        const digits = String(state.user.phone || '').replace(/\D/g, '');
+        const suffix = digits.length >= 4 ? digits.slice(-4) : String(state.user.id || '0000').slice(-4).toUpperCase();
+        return `DAB-${suffix}`;
+      }
+
+      function getReferralShareUrl(code) {
+        try {
+          const u = new URL(window.location.href);
+          u.searchParams.set('ref', code);
+          return u.toString();
+        } catch (e) {
+          return window.location.href;
+        }
+      }
+
+      function renderV3ReferralSection() {
+        const code = getMyReferralCode();
         const refCodeEl = document.getElementById('v3-ref-code');
-        const code = 'DAB-NSR-2026';
         if (refCodeEl) refCodeEl.textContent = code;
         renderV3ReferralQR(code);
+
+        const formWrap = document.getElementById('v3-ref-form-wrap');
+        const doneWrap = document.getElementById('v3-ref-done-wrap');
+        const doneTxt = document.getElementById('v3-ref-done-txt');
+        const savedLocal = (() => {
+          try { return JSON.parse(safeStorage.getItem(`${REF_LOCAL_KEY}_${state.user?.id || ''}`) || 'null'); }
+          catch (e) { return null; }
+        })();
+        const refBy = state.user?.referred_by || savedLocal?.code || '';
+        const refByName = state.user?.referred_by_name || savedLocal?.name || '';
+
+        if (refBy && formWrap && doneWrap) {
+          formWrap.classList.add('hidden');
+          doneWrap.classList.remove('hidden');
+          if (doneTxt) {
+            doneTxt.textContent = refByName
+              ? `تمت دعوتك بواسطة: ${refByName} (${refBy})`
+              : `تم تسجيل رمز الإحالة بنجاح (${refBy})`;
+          }
+        } else if (formWrap && doneWrap) {
+          formWrap.classList.remove('hidden');
+          doneWrap.classList.add('hidden');
+          // تعبئة تلقائية إذا دخل الزبون عبر رابط يحتوي ?ref=
+          try {
+            const urlRef = new URLSearchParams(window.location.search).get('ref');
+            const inEl = document.getElementById('v3-ref-redeem-in');
+            if (urlRef && inEl && !inEl.value) inEl.value = urlRef.toUpperCase();
+          } catch (e) {}
+        }
+      }
+
+      async function redeemReferralCode(rawCode, silent = false) {
+        const code = String(rawCode || '').trim().toUpperCase();
+        if (!code) { if (!silent) toast('أدخل رمز الإحالة أولاً', 'warn'); return false; }
+        if (!state.user) return false;
+        const myCode = getMyReferralCode();
+        if (code === myCode) {
+          if (!silent) toast('ما تكدر تستخدم رمز الإحالة الخاص بيك!', 'err');
+          return false;
+        }
+        const localKey = `${REF_LOCAL_KEY}_${state.user.id}`;
+        if (state.user.referred_by || safeStorage.getItem(localKey)) {
+          if (!silent) toast('تم استخدام رمز إحالة لهذا الحساب مسبقاً', 'warn');
+          return false;
+        }
+
+        // البحث عن صاحب الرمز في Supabase (بالعمود referral_code أو بآخر 4 أرقام من الهاتف)
+        let referrer = null;
+        try {
+          const rows = await supaFetch(`customers?referral_code=eq.${encodeURIComponent(code)}&select=id,full_name,phone,referral_code`);
+          if (Array.isArray(rows) && rows[0]) referrer = rows[0];
+        } catch (e) {}
+
+        if (!referrer && /^DAB-\d{4}$/.test(code)) {
+          const tail = code.slice(-4);
+          try {
+            const rows2 = await supaFetch(`customers?phone=like.*${encodeURIComponent(tail)}&select=id,full_name,phone`);
+            if (Array.isArray(rows2)) {
+              referrer = rows2.find((r) => r.id !== state.user.id) || null;
+            }
+          } catch (e) {}
+        }
+
+        const refName = referrer?.full_name || '';
+        const refData = { code, name: refName, at: new Date().toISOString() };
+
+        // محاولة الحفظ في Supabase إن توفرت الأعمدة
+        try {
+          await supaFetch(`customers?id=eq.${state.user.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              referred_by: code,
+              referred_by_name: refName || null,
+            }),
+          });
+        } catch (e) {
+          // في حال لم تُضف الأعمدة بعد في قاعدة البيانات نحفظ محلياً دون تعطيل التطبيق
+        }
+
+        state.user.referred_by = code;
+        state.user.referred_by_name = refName;
+        safeStorage.setItem(localKey, JSON.stringify(refData));
+        renderV3ReferralSection();
+        if (!silent) {
+          toast(refName ? `تم تسجيل دعوتك بواسطة ${refName}!` : `تم تسجيل رمز الإحالة (${code}) بنجاح`, 'ok');
+        }
+        return true;
+      }
+
+      function initV3ProfileExtras() {
+        const refBtn = document.getElementById('v3-copy-ref');
+        const shareBtn = document.getElementById('v3-share-ref');
+        const redeemBtn = document.getElementById('v3-ref-redeem-btn');
+        const redeemIn = document.getElementById('v3-ref-redeem-in');
+
+        renderV3ReferralSection();
+
         if (refBtn) {
           refBtn.onclick = () => {
+            const code = getMyReferralCode();
             navigator.clipboard?.writeText(code)
               .then(() => toast(`تم نسخ رمز الإحالة: ${code}`, 'ok'))
               .catch(() => toast(`رمز الإحالة: ${code}`, 'ok'));
+          };
+        }
+        if (shareBtn) {
+          shareBtn.onclick = async () => {
+            const code = getMyReferralCode();
+            const url = getReferralShareUrl(code);
+            const text = `جرّب تطبيق دبّتي لطلب الغاز لباب بيتك في الناصرية!
+سجّل باستخدام رمز الإحالة مالتي: ${code}
+${url}`;
+            if (navigator.share) {
+              try {
+                await navigator.share({ title: 'دبّتي - رمز الإحالة', text, url });
+                return;
+              } catch (e) {}
+            }
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+          };
+        }
+        if (redeemBtn && redeemIn) {
+          redeemBtn.onclick = async () => {
+            redeemBtn.disabled = true;
+            await redeemReferralCode(redeemIn.value, false);
+            redeemBtn.disabled = false;
           };
         }
         document.querySelectorAll('.v3-faq-item .v3-faq-q').forEach((q) => {
@@ -4232,24 +4752,88 @@
           }
         }
 
-        // فحص إعلان / تنبيه الإدارة للزبائن
+        // فحص إعلان / تنبيه الإدارة للزبائن (بدون إظهار شريط تلقائي على شاشة الدخول)
+        const bcBar = document.getElementById('admin-broadcast-bar');
+        if (bcBar) bcBar.classList.add('hidden');
+        updateNotifBadges();
+      }
+
+      function getBroadcastInfo() {
+        const s = state.settings || {};
         const bcMsg = String(s.broadcast_msg || '').trim();
         const bcTarget = String(s.broadcast_target || 'all');
         const bcId = String(s.broadcast_id || '').trim();
         const targetsCustomers = (bcTarget === 'all' || bcTarget === 'customers');
-        const bcBar = document.getElementById('admin-broadcast-bar');
-        const bcTxt = document.getElementById('admin-broadcast-txt');
-
-        if (bcBar && bcTxt && bcMsg && targetsCustomers) {
-          const seenId = safeStorage.getItem(SEEN_BC_KEY) || '';
-          const effectiveId = bcId || bcMsg;
-          if (seenId !== effectiveId) {
-            bcTxt.textContent = bcMsg;
-            bcBar.classList.remove('hidden');
-            playChime();
-          }
-        }
+        const effectiveId = bcId || bcMsg;
+        const hasMsg = Boolean(bcMsg && targetsCustomers);
+        const seenId = safeStorage.getItem(SEEN_BC_KEY) || '';
+        const isUnread = hasMsg && seenId !== effectiveId;
+        return { hasMsg, bcMsg, effectiveId, isUnread };
       }
+
+      function updateNotifBadges() {
+        const { isUnread } = getBroadcastInfo();
+        const count = isUnread ? 1 : 0;
+        ['cust-notif-badge'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (count > 0) {
+            el.textContent = count > 9 ? '9+' : String(count);
+            el.classList.remove('hidden');
+          } else {
+            el.textContent = '0';
+            el.classList.add('hidden');
+          }
+        });
+      }
+
+      function openNotificationsModal() {
+        const modal = document.getElementById('notif-center-modal');
+        const body = document.getElementById('notif-center-body');
+        const pushBtn = document.getElementById('notif-enable-push-btn');
+        if (!modal || !body) return;
+
+        const { hasMsg, bcMsg, effectiveId } = getBroadcastInfo();
+        if (hasMsg) {
+          body.innerHTML = `
+            <div style="display:flex;align-items:flex-start;gap:10px;padding:12px 13px;border-radius:14px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35)">
+              <i class="fa-solid fa-bullhorn" style="color:var(--orange);font-size:1.15rem;margin-top:2px;flex-shrink:0"></i>
+              <div style="flex:1;text-align:right">
+                <strong style="display:block;font-size:0.84rem;margin-bottom:4px">تنبيه من إدارة دبّتي</strong>
+                <div style="font-size:0.84rem;line-height:1.6">${esc(bcMsg)}</div>
+              </div>
+            </div>`;
+          if (effectiveId) safeStorage.setItem(SEEN_BC_KEY, effectiveId);
+        } else {
+          body.innerHTML = `
+            <div style="text-align:center;padding:24px 10px;color:var(--muted)">
+              <i class="fa-regular fa-bell-slash" style="font-size:2rem;margin-bottom:8px;display:block;opacity:.6"></i>
+              <strong style="display:block;font-size:0.9rem;color:var(--text);margin-bottom:4px">لا توجد إشعارات جديدة</strong>
+              <span style="font-size:0.8rem">ستظهر هنا تنبيهات وإعلانات إدارة دبّتي فور نشرها.</span>
+            </div>`;
+        }
+
+        if (pushBtn) {
+          const canAsk = ('Notification' in window) && Notification.permission !== 'granted' && Notification.permission !== 'denied';
+          pushBtn.classList.toggle('hidden', !canAsk);
+          pushBtn.onclick = async () => {
+            if (typeof reqNotif === 'function') await reqNotif();
+            pushBtn.classList.add('hidden');
+          };
+        }
+
+        updateNotifBadges();
+        modal.classList.remove('hidden');
+      }
+
+      const closeNotifModal = () => {
+        document.getElementById('notif-center-modal')?.classList.add('hidden');
+      };
+      document.getElementById('notif-center-close')?.addEventListener('click', closeNotifModal);
+      document.getElementById('notif-center-ok')?.addEventListener('click', closeNotifModal);
+      document.getElementById('notif-center-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'notif-center-modal') closeNotifModal();
+      });
 
       const bcCloseBtn = document.getElementById('admin-broadcast-close');
       if (bcCloseBtn) {
