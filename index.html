@@ -2080,26 +2080,21 @@
           Prefer: 'return=representation',
           ...(opts.headers || {}),
         };
-        const res = await fetch(SUPA_URL + path, { ...opts, headers });
-        const raw = await res.text();
+        // مهلة 15 ثانية حتى لا يعلق التطبيق عند ضعف النت
+        const ctrl = new AbortController();
+        const killer = setTimeout(() => ctrl.abort(), 15000);
+        let res, raw;
+        try {
+          res = await fetch(SUPA_URL + path, { ...opts, headers, signal: ctrl.signal });
+          raw = await res.text();
+        } finally { clearTimeout(killer); }
         let data = null;
         try { data = raw ? JSON.parse(raw) : null; } catch (e) { data = raw; }
         if (!res.ok) throw new Error((data && data.message) ? `HTTP ${res.status}: ${data.message}` : `HTTP ${res.status}`);
         return data;
       }
 
-      async function sendTelegramAlert(text) {
-        const token = (state.settings.telegram_bot_token || '').trim();
-        const chatId = (state.settings.telegram_admin_chat_id || '').trim();
-        if (!token || !chatId) return;
-        try {
-          await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: chatId, text }),
-          });
-        } catch (e) {}
-      }
+      async function sendTelegramAlert(text) { /* الإرسال صار من داخل قاعدة البيانات */ }
 
       function playChime() {
         try {
@@ -3662,24 +3657,11 @@
         });
         m.querySelector('#r-ok').onclick = async () => {
           try {
-            await supaFetch(`orders?id=eq.${ord.id}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ driver_rating: stars, rating_note: m.querySelector('#r-note').value.trim() }),
-            });
-            if (ord.driver_id) {
-              const drvRows = await supaFetch(`drivers?id=eq.${ord.driver_id}&select=rating_avg,rating_count`).catch(() => []);
-              if (drvRows && drvRows[0]) {
-                const oldCnt = Number(drvRows[0].rating_count || 0);
-                const oldAvg = Number(drvRows[0].rating_avg || 5);
-                const newCnt = oldCnt + 1;
-                const newAvg = Number((((oldAvg * oldCnt) + stars) / newCnt).toFixed(2));
-                await supaFetch(`drivers?id=eq.${ord.driver_id}`, {
-                  method: 'PATCH',
-                  body: JSON.stringify({ rating_avg: newAvg, rating_count: newCnt }),
-                }).catch(() => {});
-              }
-            }
-            closeModal();
+            await supaFetch('rpc/rate_order', {
+                method: 'POST',
+                body: JSON.stringify({ p_order_id: ord.id, p_score: stars, p_note: m.querySelector('#r-note').value.trim() }),
+              });
+              closeModal();
             toast(`شكراً! تم تسجيل تقييمك الحقيقي (${stars} نجوم)`, 'ok');
             syncLive();
           } catch (e) {
