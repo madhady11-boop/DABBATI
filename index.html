@@ -2362,22 +2362,47 @@
       setTimeout(watchSections, 800);
       setInterval(() => { if (!document.hidden) watchSections(); }, 15000);
 
-      /* ===== رمز التسليم ===== */
-      async function showCodes() {
+      /* ===== رمز التسليم (مدمج داخل بطاقة الطلب بدون مربع طافي) ===== */
+      state.deliveryCodes = {};
+
+      async function loadDeliveryCodes() {
         const id = state.user && state.user.id;
-        const rows = id ? await supaFetch('rpc/get_delivery_codes', { method: 'POST', body: JSON.stringify({ p_customer: String(id) }) }).catch(() => null) : [];
-        if (!rows) return;
-        let box = document.getElementById('code-box');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'code-box';
-          box.style.cssText = 'position:fixed;bottom:90px;left:12px;z-index:9998;padding:10px 14px;border-radius:14px;background:#14161F;color:#fff;font-weight:700;pointer-events:none';
-          document.body.appendChild(box);
-        }
-        box.hidden = !rows.length;
-        box.textContent = rows.map((r) => `رمز التسليم ${r.order_code}: ${r.code}`).join(' • ');
+        if (!id) { state.deliveryCodes = {}; return; }
+        const rows = await supaFetch('rpc/get_delivery_codes', {
+          method: 'POST',
+          body: JSON.stringify({ p_customer: String(id) }),
+        }).catch(() => null);
+        if (!Array.isArray(rows)) return;
+        const map = {};
+        rows.forEach((r) => {
+          if (r.order_code) map[String(r.order_code)] = String(r.code || '');
+          if (r.order_id) map[String(r.order_id)] = String(r.code || '');
+        });
+        state.deliveryCodes = map;
+        const oldBox = document.getElementById('code-box');
+        if (oldBox) oldBox.remove();
       }
-      setInterval(() => { if (!document.hidden) showCodes(); }, 10000);
+
+      function getOrderDeliveryCode(ord) {
+        if (!ord || !state.deliveryCodes) return '';
+        return state.deliveryCodes[String(ord.order_code || '')]
+          || state.deliveryCodes[String(ord.id || '')]
+          || '';
+      }
+
+      function renderDeliveryCodeBadge(ord) {
+        if (!ord || !['accepted', 'on_the_way'].includes(ord.status)) return '';
+        const code = getOrderDeliveryCode(ord);
+        if (!code) return '';
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(245,158,11,.13);border:1.5px dashed rgba(245,158,11,.5)">
+            <div style="display:flex;flex-direction:column;gap:1px">
+              <strong style="font-size:.82rem;color:var(--text)"><i class="fa-solid fa-key" style="color:var(--orange-h)"></i> رمز التسليم للمندوب</strong>
+              <small class="muted" style="font-size:.72rem">أعطِ هذا الرقم للمندوب عند استلام الطلب</small>
+            </div>
+            <button type="button" onclick="copyOrderCode('${esc(code)}')" style="border:none;border-radius:11px;padding:6px 14px;background:var(--navy);color:#fff;font-size:1.2rem;font-weight:900;letter-spacing:4px;cursor:pointer;direction:ltr">${esc(code)}</button>
+          </div>`;
+      }
 
       async function supaFetch(path, opts = {}) {
         const headers = {
@@ -2817,6 +2842,7 @@
               (!d.last_seen_at || (now - new Date(d.last_seen_at).getTime()) < 90000)
             );
           });
+          await loadDeliveryCodes();
           renderAll();
         } catch (e) {}
       }
@@ -3067,6 +3093,7 @@
               <div class="order-meta">
                 <span>الإجمالي: <strong>${fmt(activeStore.total_price)}</strong>${sDrv ? ` • المندوب: <strong>${esc(sDrv.full_name || activeStore.driver_name || '-')}</strong>` : ''}</span>
               </div>
+              ${renderDeliveryCodeBadge(activeStore)}
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 ${activeStore.driver_phone ? `<a class="btn btn-success btn-sm" href="tel:${esc(activeStore.driver_phone)}"><i class="fa-solid fa-phone"></i> اتصال</a>` : ''}
                 <button type="button" class="btn btn-ghost btn-sm" id="st-card-go"><i class="fa-solid fa-receipt"></i> التفاصيل</button>
@@ -3148,6 +3175,7 @@
                     </span>
                   </div>
                 </div>
+                ${renderDeliveryCodeBadge(active)}
                 <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:9px 10px">
                   <div class="muted" style="font-size:.76rem;font-weight:700;margin-bottom:6px">
                     <i class="fa-solid fa-bolt" style="color:var(--orange)"></i> رسائل سريعة للمندوب
@@ -4066,6 +4094,7 @@
               ${o.driver_rating ? `<span class="rate-pill" style="align-self:flex-start"><i class="fa-solid fa-star"></i> تقييمك: ${o.driver_rating}/5</span>` : ''}
               ${o.note ? `<span>ملاحظة: ${esc(o.note)}</span>` : ''}
             </div>
+            ${renderDeliveryCodeBadge(o)}
             <div style="display:flex;gap:7px;flex-wrap:wrap">
               ${isManual ? `<button type="button" class="btn btn-teal btn-sm" data-retry="${esc(o.id)}"><i class="fa-solid fa-rotate-right"></i> إعادة البحث</button>` : ''}
               ${['pending', 'accepted', 'on_the_way'].includes(o.status) ? `<button type="button" class="btn btn-danger btn-sm" data-cancel="${esc(o.id)}">إلغاء</button>` : ''}
